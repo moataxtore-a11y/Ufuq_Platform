@@ -124,10 +124,17 @@ html,body { overflow-x:clip; overflow-y:visible; }
 .workspace-action { box-shadow:none!important; border:1px solid var(--ui-line); border-radius:16px; background:var(--ui-panel); }
 .workspace-action > div:has(>svg) { background:transparent; border:0; width:32px; height:32px; }
 .workspace-action svg { width:22px; height:22px; }
-@media(min-width:1280px) {
- .app-workspace .site-header nav { gap:4px; }
- .app-workspace .site-header nav a { padding:10px 12px; gap:8px; }
- .app-workspace .site-header nav a > span { max-width:130px; opacity:1; transform:none; font-weight:600; }
+/* Reveal desktop tab names on hover and keyboard focus without crowding the header. */
+.workspace-tab-nav { gap:4px; }
+.workspace-tab-nav > a { padding:10px 12px; gap:0; }
+.workspace-tab-nav > a > span { max-width:0; opacity:0; transform:none; font-weight:600; }
+.workspace-tab-nav > a:is([aria-current="page"], :hover, :focus-visible) { gap:8px; }
+.workspace-tab-nav > a:is([aria-current="page"], :hover, :focus-visible) > span {
+ max-width:180px; opacity:1; transform:none;
+}
+.workspace-tab-nav > a:focus-visible { outline:2px solid var(--ui-muted); outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+ .workspace-tab-nav > a, .workspace-tab-nav > a > span { transition:none; }
 }
 @media(max-width:767px) {
  .workspace-page-heading { margin-bottom:24px; }

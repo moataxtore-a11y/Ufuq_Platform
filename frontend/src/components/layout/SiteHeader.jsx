@@ -282,7 +282,7 @@ export default function SiteHeader() {
                 </Link>
               </div>
 
-              <nav className="hidden md:flex items-center gap-0.5">
+              <nav className="workspace-tab-nav hidden md:flex items-center gap-0.5">
                 {quickLinks.map((it) => {
                   const count = getLinkBadgeCount(it.to)
                   return (

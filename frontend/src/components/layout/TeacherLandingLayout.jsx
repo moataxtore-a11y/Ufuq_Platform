@@ -166,7 +166,7 @@ export default function TeacherLandingLayout() {
               </Link>
             </div>
 
-            <nav className="hidden sm:flex items-center gap-0.5">
+            <nav className="workspace-tab-nav hidden sm:flex items-center gap-0.5">
               {quickLinks.map((it) => {
                 const count = getLinkBadgeCount(it.to)
                 return (
