@@ -118,7 +118,7 @@ export default function AppShell({ title, titleKey }) {
   }
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="site-surface relative min-h-screen overflow-x-hidden text-slate-900 dark:text-slate-100">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="app-workspace site-surface relative min-h-screen overflow-x-hidden text-slate-900 dark:text-slate-100">
       <div className="z-0 fixed inset-0 overflow-hidden pointer-events-none">
         <div className="top-[-10%] left-[-10%] absolute bg-brand/10 dark:bg-brand/[0.15] blur-[120px] rounded-full w-[50%] h-[50%] animate-blob-float" />
         <div className="right-[-10%] bottom-[-10%] absolute bg-brand/10 dark:bg-brand/[0.12] opacity-70 blur-[100px] rounded-full w-[40%] h-[40%] animate-blob-float" style={{ animationDelay: '2s' }} />

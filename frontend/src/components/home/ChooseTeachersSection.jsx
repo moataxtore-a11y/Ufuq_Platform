@@ -11,6 +11,7 @@ export default function ChooseTeachersSection() {
   const { isRtl, t } = useLanguage()
   const navigate = useNavigate()
 
+  const [reloadKey, setReloadKey] = useState(0)
   const [section, setSection] = useState('')
   const [gradeYear, setGradeYear] = useState('')
   const [state, setState] = useState({ status: 'loading', items: [], error: '' })
@@ -54,7 +55,7 @@ export default function ChooseTeachersSection() {
     return () => {
       alive = false
     }
-  }, [t])
+  }, [t, reloadKey])
 
 
 
@@ -151,12 +152,12 @@ export default function ChooseTeachersSection() {
               <div className="home-teacher-filters">
                 <div className="gap-3 grid grid-cols-1 sm:grid-cols-2">
                   <div className="gap-1 grid">
-                    <label className="text-slate-600 dark:text-slate-300 text-sm">{t('landing.chooseTeachers.filters.sectionLabel')}</label>
-                    <Select value={section} onChange={(e) => setSection(typeof e === 'object' && e !== null && 'target' in e ? e.target.value : (e ?? ''))} options={sectionOptions} />
+                    <label htmlFor="home-section-filter" className="text-slate-600 dark:text-slate-300 text-sm">{t('landing.chooseTeachers.filters.sectionLabel')}</label>
+                    <Select id="home-section-filter" value={section} onChange={(e) => setSection(typeof e === 'object' && e !== null && 'target' in e ? e.target.value : (e ?? ''))} options={sectionOptions} />
                   </div>
                   <div className="gap-1 grid">
-                    <label className="text-slate-600 dark:text-slate-300 text-sm">{t('landing.chooseTeachers.filters.gradeYearLabel')}</label>
-                    <Select value={gradeYear} onChange={(e) => setGradeYear(typeof e === 'object' && e !== null && 'target' in e ? e.target.value : (e ?? ''))} options={gradeYearOptions} />
+                    <label htmlFor="home-year-filter" className="text-slate-600 dark:text-slate-300 text-sm">{t('landing.chooseTeachers.filters.gradeYearLabel')}</label>
+                    <Select id="home-year-filter" value={gradeYear} onChange={(e) => setGradeYear(typeof e === 'object' && e !== null && 'target' in e ? e.target.value : (e ?? ''))} options={gradeYearOptions} />
                   </div>
                 </div>
               </div>
@@ -184,7 +185,7 @@ export default function ChooseTeachersSection() {
 
             {state.status === 'error' ? (
               <div className="bg-white/75 dark:bg-[#30221B] p-5 border border-black/5 dark:border-white/10 rounded-3xl text-slate-700 dark:text-slate-200 text-sm">
-                {state.error}
+                <span>{isRtl ? 'تعذر تحميل المحتوى. تأكد من الاتصال وحاول مرة أخرى.' : 'Could not load content. Please try again.'}</span><button type="button" className="ui-retry" onClick={() => setReloadKey(key => key + 1)}>{isRtl ? 'إعادة المحاولة' : 'Try again'}</button>
               </div>
             ) : null}
 
@@ -192,9 +193,9 @@ export default function ChooseTeachersSection() {
               <div className="bg-white/75 dark:bg-[#30221B] p-5 border border-black/5 dark:border-white/10 rounded-3xl">
                 <div className="flex flex-col justify-center items-center gap-3 text-center">
                   <img src={noSvg} alt="" aria-hidden="true" className="w-12 h-12 object-contain" />
-                  <div className="font-semibold text-rose-600 dark:text-rose-400 text-base">
-                    {isRtl ? 'مفيش مدرسين حالياََ' : 'No teachers right now'}
-                  </div>
+                  <h3 className="font-semibold text-slate-700 dark:text-slate-200 text-base">
+                    {isRtl ? 'لا يوجد مدرسون حاليًا' : 'No teachers right now'}
+                  </h3>
                 </div>
               </div>
             ) : null}

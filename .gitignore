@@ -23,3 +23,6 @@ skills-lock.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Local design inspection screenshots and reports
+.taste-skill/

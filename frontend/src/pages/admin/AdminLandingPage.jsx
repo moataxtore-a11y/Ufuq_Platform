@@ -23,63 +23,13 @@ import { useToast } from '../../components/ui/toast.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { motion } from 'framer-motion'
 
-const colors = {
-  blue: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  },
-  purple: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  },
-  amber: {
-    bg: 'bg-amber-500/10 dark:bg-amber-500/15',
-    text: 'text-amber-600 dark:text-amber-400',
-    border: 'border-amber-500/10 dark:border-amber-500/20',
-    bar: 'bg-amber-500'
-  },
-  indigo: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  },
-  emerald: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  },
-  teal: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  },
-  sky: {
-    bg: 'bg-sky-500/10 dark:bg-sky-500/15',
-    text: 'text-sky-600 dark:text-sky-400',
-    border: 'border-sky-500/10 dark:border-sky-500/20',
-    bar: 'bg-sky-500'
-  },
-  violet: {
-    bg: 'bg-brand-500/10 dark:bg-brand-500/15',
-    text: 'text-brand-600 dark:text-brand-400',
-    border: 'border-brand-500/10 dark:border-brand-500/20',
-    bar: 'bg-brand-500'
-  }
-}
 
 function ActionCard({ title, desc, Icon, to, index, isFeatured }) {
   const { isRtl } = useLanguage()
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
       className={isFeatured ? 'col-span-1 md:col-span-2 lg:col-span-2' : 'col-span-1'}
@@ -87,7 +37,7 @@ function ActionCard({ title, desc, Icon, to, index, isFeatured }) {
       <Link
         to={to}
         className={
-          'group flex items-center gap-5 bg-white dark:bg-[#35261E] hover:bg-slate-50 dark:hover:bg-[#3A2920] p-6 border border-slate-100 dark:border-white/5 hover:border-brand/35 dark:hover:border-brand/35 rounded-3xl transition-all duration-300 shadow-sm hover:shadow-md dark:shadow-none ' +
+          'workspace-action group flex items-center gap-5 bg-white dark:bg-[#35261E] hover:bg-slate-50 dark:hover:bg-[#3A2920] p-6 border border-slate-100 dark:border-white/5 hover:border-brand/35 dark:hover:border-brand/35 rounded-3xl transition-all duration-300 shadow-sm hover:shadow-md dark:shadow-none ' +
           (isRtl ? 'flex-row-reverse text-right' : 'flex-row text-left')
         }
       >
@@ -146,41 +96,11 @@ export default function AdminLandingPage() {
   }, [notify, t])
 
   return (
-    <div className="mx-auto px-4 py-8 max-w-7xl">
-      <div className="mb-12 text-center">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="inline-flex items-center gap-2 bg-slate-100 dark:bg-white/5 mb-4 px-4 py-1.5 border border-slate-200 dark:border-white/10 rounded-full font-bold text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wide"
-        >
-          <span className="bg-brand-500 shadow-[0_0_10px_#776B5C] rounded-full w-2 h-2 animate-pulse" />
-          {isRtl ? 'مساحة الأدمن' : 'Admin workspace'}
-        </motion.div>
-        
-        <div className="relative">
-          <motion.h1 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="font-black text-slate-900 dark:text-white text-4xl sm:text-5xl md:text-6xl tracking-tight"
-          >
-            {isRtl ? 'إدارة المنصة' : 'Platform management'}
-          </motion.h1>
-          <div className="flex justify-center mt-4">
-            <svg width="400" height="20" viewBox="0 0 400 20" className="opacity-60 max-w-full" aria-hidden="true">
-              <path d="M10 15 Q 200 0, 390 15" stroke="#3A2920" strokeWidth="4" fill="none" strokeLinecap="round" />
-            </svg>
-          </div>
-        </div>
-        
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mt-6 font-medium text-slate-600 dark:text-slate-400 text-lg"
-        >
-          {isRtl ? 'اختر القسم الذي تريد إدارته من الأدوات بالأسفل.' : 'Pick what you want to manage from the tools below.'}
-        </motion.p>
-      </div>
+    <div className="workspace-home">
+      <header className="workspace-page-heading">
+        <h1>{isRtl ? 'إدارة المنصة' : 'Platform overview'}</h1>
+        <p>{isRtl ? 'تابع نشاط المنصة، وأدر المحتوى والحسابات وطلبات الانضمام.' : 'Manage learning content, accounts, and applications.'}</p>
+      </header>
 
       {loading ? (
         <div className="flex justify-center items-center min-h-[400px]">
@@ -258,35 +178,9 @@ export default function AdminLandingPage() {
   )
 }
 
-function Stat({ title, value, icon: Icon, delay, isRtl, size = 'normal', color = 'blue' }) {
-  const c = colors[color] || colors.blue
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 100 }}
-      className={`bg-white dark:bg-[#35261E] border border-slate-100 dark:border-white/5 rounded-3xl p-5 hover:border-brand/30 dark:hover:border-brand/30 transition-all duration-300 group shadow-sm hover:shadow-md dark:shadow-none relative overflow-hidden ${size === 'large' ? 'md:p-7' : ''}`}
-    >
-      <div className={`flex items-start justify-between mb-4 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
-        <div className={`flex flex-col ${isRtl ? 'items-end text-right' : 'items-start text-left'}`}>
-          <span className="mb-1 font-medium text-slate-500 dark:text-slate-400 text-sm">{title}</span>
-          <span className={`text-slate-900 dark:text-white font-black tabular-nums tracking-tight ${size === 'large' ? 'text-4xl' : 'text-3xl'}`}>
-            {value ?? 0}
-          </span>
-        </div>
-        <div className={`p-3 rounded-2xl border transition-all duration-300 group-hover:scale-110 ${c.bg} ${c.border}`}>
-          <Icon className={`w-6 h-6 ${c.text}`} />
-        </div>
-      </div>
-      <div className="relative bg-slate-100 dark:bg-white/5 rounded-full w-full h-1.5 overflow-hidden">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: '100%' }}
-          transition={{ duration: 1.2, delay: delay + 0.3 }}
-          className={`top-0 left-0 absolute h-full rounded-full ${c.bar}`}
-        />
-      </div>
-    </motion.div>
-  )
+function Stat({ title, value }) {
+  return <div className="workspace-stat">
+    <span>{title}</span>
+    <strong>{Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US') : '—'}</strong>
+  </div>
 }
-

@@ -1,14 +1,21 @@
+import { useId } from 'react'
 import { cn } from '../../utils/cn.js'
 
 export default function Input({ className, label, hint, error, ...props }) {
+  const generatedId = useId()
+  const fieldId = props.id || generatedId
+  const messageId = fieldId + '-message'
   return (
     <div className="form-group">
       {label && (
-        <label className={cn('form-label', error && 'text-red-500 dark:text-red-400')}>
+        <label htmlFor={fieldId} className={cn('form-label', error && 'text-red-500 dark:text-red-400')}>
           {label}
         </label>
       )}
       <input
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={(error || hint) ? messageId : undefined}
         className={cn(
           'flex w-full bg-white px-4 py-2.5 text-body-sm',
           'border border-slate-200 rounded-xl',
@@ -25,10 +32,10 @@ export default function Input({ className, label, hint, error, ...props }) {
         {...props}
       />
       {hint && !error && (
-        <p className="form-hint">{hint}</p>
+        <p id={messageId} className="form-hint">{hint}</p>
       )}
       {error && (
-        <p className="form-error">{error}</p>
+        <p id={messageId} className="form-error">{error}</p>
       )}
     </div>
   )

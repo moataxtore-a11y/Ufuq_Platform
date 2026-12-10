@@ -15,7 +15,7 @@ function ActionCard({ title, desc, Icon, to }) {
     <Link
       to={to}
       className={
-        'group block w-full bg-white dark:bg-[#35261E] shadow-[0_10px_26px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] dark:shadow-none p-4 border border-black/5 dark:border-white/10 rounded-3xl transition-all hover:-translate-y-0.5 duration-200 ' +
+        'workspace-action group block w-full bg-white dark:bg-[#35261E] shadow-[0_10px_26px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] dark:shadow-none p-4 border border-black/5 dark:border-white/10 rounded-3xl transition-all hover:-translate-y-0.5 duration-200 ' +
         (isRtl ? 'text-right' : 'text-left')
       }
     >
@@ -32,19 +32,8 @@ function ActionCard({ title, desc, Icon, to }) {
   )
 }
 
-function StatCard({ label, value, Icon }) {
-  const { isRtl } = useLanguage()
-  return (
-    <div className={"flex items-center gap-3 bg-white dark:bg-[#35261E] shadow-[0_10px_26px_rgba(15,23,42,0.06)] dark:shadow-none px-5 py-4 border border-black/5 dark:border-white/10 rounded-2xl " + (isRtl ? 'flex-row' : 'flex-row')}>
-      <div className="flex justify-center items-center bg-brand/10 rounded-xl w-10 h-10 text-brand shrink-0">
-        <Icon className="w-5 h-5" />
-      </div>
-      <div>
-        <div className="font-bold text-slate-900 dark:text-white text-xl leading-none">{value}</div>
-        <div className="mt-1 text-slate-500 dark:text-slate-400 text-xs">{label}</div>
-      </div>
-    </div>
-  )
+function StatCard({ label, value }) {
+  return <div className="workspace-stat"><span>{label}</span><strong>{value ?? '—'}</strong></div>
 }
 
 export default function TeacherLandingPage() {
@@ -102,7 +91,8 @@ export default function TeacherLandingPage() {
   const courseCount = Array.isArray(coursesState.items) ? coursesState.items.length : (statsState.courses || 0)
 
   return (
-    <div>
+    <div className="workspace-home">
+      <header className="workspace-page-heading"><h1>{isRtl ? 'مساحة التدريس' : 'Teaching workspace'}</h1><p>{isRtl ? 'كورساتك وطلابك، وكل ما يحتاج متابعتك في مكان واحد.' : 'Your courses, students, and teaching work in one place.'}</p></header>
       <div className="flex flex-col items-center gap-4">
         <div className="inline-flex items-center gap-2 bg-white/70 dark:bg-white/[0.06] px-3 py-1 border border-black/5 dark:border-white/10 rounded-full font-semibold text-slate-700 dark:text-slate-200 text-xs">
           <span className="bg-brand-500 rounded-full w-1.5 h-1.5" />

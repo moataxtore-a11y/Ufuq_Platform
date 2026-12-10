@@ -13,6 +13,7 @@ export default function FeaturedTeachersCoursesSection() {
   const { isRtl, t } = useLanguage()
   const { auth } = useAuth()
   const navigate = useNavigate()
+  const [reloadKey, setReloadKey] = useState(0)
   const [coursesState, setCoursesState] = useState({ status: 'loading', items: [], error: '' })
   const [mineIds, setMineIds] = useState(new Set())
   const [visibleLimit, setVisibleLimit] = useState(3)
@@ -50,7 +51,7 @@ export default function FeaturedTeachersCoursesSection() {
     return () => {
       alive = false
     }
-  }, [auth?.token, isAdmin, t])
+  }, [auth?.token, isAdmin, t, reloadKey])
 
   const courses = useMemo(() => (Array.isArray(coursesState.items) ? coursesState.items : []), [coursesState.items])
 
@@ -113,7 +114,7 @@ export default function FeaturedTeachersCoursesSection() {
 
       {!isLoading && error ? (
         <div className="bg-white dark:bg-[#35261E] p-5 border border-black/5 dark:border-white/10 rounded-3xl text-slate-700 dark:text-slate-200 text-sm">
-          {error}
+          <span>{isRtl ? 'تعذر تحميل الكورسات حاليًا.' : 'Could not load courses.'}</span><button type="button" className="ui-retry" onClick={() => setReloadKey(key => key + 1)}>{isRtl ? 'إعادة المحاولة' : 'Try again'}</button>
         </div>
       ) : null}
 
@@ -128,7 +129,7 @@ export default function FeaturedTeachersCoursesSection() {
                 {isRtl ? 'مفيش محتوى حالياً' : 'No content yet'}
               </div>
               <div className="mt-2 text-[#A65F4B]/85 text-sm leading-7">
-                {isRtl ? 'سيتم اضافه كورسات قريباََ' : 'Courses will be added soon'}
+                {isRtl ? 'ستُضاف كورسات جديدة قريبًا.' : 'Courses will be added soon'}
               </div>
             </div>
           ) : (

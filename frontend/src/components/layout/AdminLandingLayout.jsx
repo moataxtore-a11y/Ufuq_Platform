@@ -160,7 +160,7 @@ export default function AdminLandingLayout() {
   }
 
   return (
-    <div className="relative flex flex-col min-h-screen text-slate-900 dark:text-slate-100" dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className="app-workspace relative flex flex-col min-h-screen text-slate-900 dark:text-slate-100" dir={isRtl ? 'rtl' : 'ltr'}>
       <AnimatedBackdrop />
 
       <header className="site-header top-0 z-[100] fixed backdrop-blur-glass-heavy border-white/20 dark:border-white/10 border-b w-full">

@@ -3,17 +3,18 @@ import { X } from 'lucide-react'
 import { useId } from 'react'
 import { cn } from '../../utils/cn.js'
 
-export function Modal({ open, onOpenChange, title, description, children, contentClassName, bodyClassName, showClose = true, size = 'md' }) {
+export function Modal({ open, onOpenChange, title, description, children, contentClassName, bodyClassName, showClose = true, size = 'md', dir }) {
   const descriptionId = useId()
   const describedBy = description ? descriptionId : undefined
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="z-50 fixed inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" />
+        <Dialog.Overlay className="z-[150] fixed inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" />
         <Dialog.Content
+          dir={dir}
           aria-describedby={describedBy}
           className={cn(
-            'top-1/2 left-1/2 z-[60] fixed flex flex-col',
+            'top-1/2 left-1/2 z-[160] fixed flex flex-col',
             'bg-panel',
             'border border-slate-200/60 dark:border-white/10',
             'rounded-2xl shadow-elevated',
@@ -30,7 +31,7 @@ export function Modal({ open, onOpenChange, title, description, children, conten
           <div className="flex items-center justify-between px-5 py-4 border-slate-100 dark:border-white/[0.06] border-b">
             <Dialog.Title className="font-semibold text-h3 text-slate-900 dark:text-white">{title}</Dialog.Title>
             {showClose ? (
-              <Dialog.Close className="btn-icon" aria-label="Close">
+              <Dialog.Close className="btn-icon" aria-label={dir === 'rtl' ? 'إغلاق' : 'Close'}>
                 <X className="w-4 h-4" />
               </Dialog.Close>
             ) : (

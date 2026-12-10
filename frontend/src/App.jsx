@@ -1,76 +1,78 @@
+import { lazy, Suspense } from 'react'
+import RouteLoading from './components/ui/RouteLoading.jsx'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import LoginPage from './pages/LoginPage.jsx'
-import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
-import RegisterPage from './pages/RegisterPage.jsx'
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'))
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.jsx'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'))
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import AppShell from './components/layout/AppShell.jsx'
-import ProfilePage from './pages/ProfilePage.jsx'
+const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'))
 
-import AdminOverviewPage from './pages/admin/AdminOverviewPage.jsx'
-import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
-import AdminCoursesPage from './pages/admin/AdminCoursesPage.jsx'
-import AdminWalletTopupsPage from './pages/admin/AdminWalletTopupsPage.jsx'
-import AdminLandingPage from './pages/admin/AdminLandingPage.jsx'
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage.jsx'))
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage.jsx'))
+const AdminCoursesPage = lazy(() => import('./pages/admin/AdminCoursesPage.jsx'))
+const AdminWalletTopupsPage = lazy(() => import('./pages/admin/AdminWalletTopupsPage.jsx'))
+const AdminLandingPage = lazy(() => import('./pages/admin/AdminLandingPage.jsx'))
 import AdminLandingLayout from './components/layout/AdminLandingLayout.jsx'
-import AdminJoinTeachersApplicationsPage from './pages/admin/AdminJoinTeachersApplicationsPage.jsx'
-import AdminJoinTeachersApplicationDetailsPage from './pages/admin/AdminJoinTeachersApplicationDetailsPage.jsx'
+const AdminJoinTeachersApplicationsPage = lazy(() => import('./pages/admin/AdminJoinTeachersApplicationsPage.jsx'))
+const AdminJoinTeachersApplicationDetailsPage = lazy(() => import('./pages/admin/AdminJoinTeachersApplicationDetailsPage.jsx'))
 
-import TeacherCoursesPage from './pages/teacher/TeacherCoursesPage.jsx'
-import TeacherCourseDetailPage from './pages/teacher/TeacherCourseDetailPage.jsx'
-import TeacherAssignmentsPage from './pages/teacher/TeacherAssignmentsPage.jsx'
-import TeacherGradesPage from './pages/teacher/TeacherGradesPage.jsx'
-import TeacherAssessmentsPage from './pages/teacher/TeacherAssessmentsPage.jsx'
-import TeacherManualGradingPage from './pages/teacher/TeacherManualGradingPage.jsx'
-import TeacherStudentsPage from './pages/teacher/TeacherStudentsPage.jsx'
-import TeacherTeamPage from './pages/teacher/TeacherTeamPage.jsx'
-import TeacherLandingPage from './pages/teacher/TeacherLandingPage.jsx'
+const TeacherCoursesPage = lazy(() => import('./pages/teacher/TeacherCoursesPage.jsx'))
+const TeacherCourseDetailPage = lazy(() => import('./pages/teacher/TeacherCourseDetailPage.jsx'))
+const TeacherAssignmentsPage = lazy(() => import('./pages/teacher/TeacherAssignmentsPage.jsx'))
+const TeacherGradesPage = lazy(() => import('./pages/teacher/TeacherGradesPage.jsx'))
+const TeacherAssessmentsPage = lazy(() => import('./pages/teacher/TeacherAssessmentsPage.jsx'))
+const TeacherManualGradingPage = lazy(() => import('./pages/teacher/TeacherManualGradingPage.jsx'))
+const TeacherStudentsPage = lazy(() => import('./pages/teacher/TeacherStudentsPage.jsx'))
+const TeacherTeamPage = lazy(() => import('./pages/teacher/TeacherTeamPage.jsx'))
+const TeacherLandingPage = lazy(() => import('./pages/teacher/TeacherLandingPage.jsx'))
 import TeacherLandingLayout from './components/layout/TeacherLandingLayout.jsx'
-import TeacherAccessCodesPage from './pages/teacher/TeacherAccessCodesPage.jsx'
+const TeacherAccessCodesPage = lazy(() => import('./pages/teacher/TeacherAccessCodesPage.jsx'))
 
-import TeamQueuePage from './pages/team/TeamQueuePage.jsx'
-import ApprovalsPage from './pages/team/ApprovalsPage.jsx'
-import TeamAssessmentsPage from './pages/team/TeamAssessmentsPage.jsx'
-import TeamManualGradingPage from './pages/team/TeamManualGradingPage.jsx'
-import TeamStudentsPage from './pages/team/TeamStudentsPage.jsx'
-import TeamCoursesPage from './pages/team/TeamCoursesPage.jsx'
-import TeamCourseDetailPage from './pages/team/TeamCourseDetailPage.jsx'
-import TeamLandingPage from './pages/team/TeamLandingPage.jsx'
+const TeamQueuePage = lazy(() => import('./pages/team/TeamQueuePage.jsx'))
+const ApprovalsPage = lazy(() => import('./pages/team/ApprovalsPage.jsx'))
+const TeamAssessmentsPage = lazy(() => import('./pages/team/TeamAssessmentsPage.jsx'))
+const TeamManualGradingPage = lazy(() => import('./pages/team/TeamManualGradingPage.jsx'))
+const TeamStudentsPage = lazy(() => import('./pages/team/TeamStudentsPage.jsx'))
+const TeamCoursesPage = lazy(() => import('./pages/team/TeamCoursesPage.jsx'))
+const TeamCourseDetailPage = lazy(() => import('./pages/team/TeamCourseDetailPage.jsx'))
+const TeamLandingPage = lazy(() => import('./pages/team/TeamLandingPage.jsx'))
 import TeamLandingLayout from './components/layout/TeamLandingLayout.jsx'
-import TeamAccessCodesPage from './pages/team/TeamAccessCodesPage.jsx'
+const TeamAccessCodesPage = lazy(() => import('./pages/team/TeamAccessCodesPage.jsx'))
 
-import AssessmentReportPage from './pages/shared/AssessmentReportPage.jsx'
-import AssessmentEditPage from './pages/shared/AssessmentEditPage.jsx'
+const AssessmentReportPage = lazy(() => import('./pages/shared/AssessmentReportPage.jsx'))
+const AssessmentEditPage = lazy(() => import('./pages/shared/AssessmentEditPage.jsx'))
 
-import StudentCoursesPage from './pages/student/StudentCoursesPage.jsx'
-import StudentCourseDetailPage from './pages/student/StudentCourseDetailPage.jsx'
-import StudentAssignmentsPage from './pages/student/StudentAssignmentsPage.jsx'
-import StudentGradesPage from './pages/student/StudentGradesPage.jsx'
-import StudentAssessmentsPage from './pages/student/StudentAssessmentsPage.jsx'
-import StudentAssessmentAttemptPage from './pages/student/StudentAssessmentAttemptPage.jsx'
-import StudentAssessmentResultPage from './pages/student/StudentAssessmentResultPage.jsx'
-import StudentSelectionPage from './pages/student/StudentSelectionPage.jsx'
-import StudentLandingPage from './pages/student/StudentLandingPage.jsx'
-import StudentTeacherCoursesPage from './pages/student/StudentTeacherCoursesPage.jsx'
-import StudentCheckoutPage from './pages/student/StudentCheckoutPage.jsx'
-import StudentRedeemCodePage from './pages/student/StudentRedeemCodePage.jsx'
-import StudentWalletPage from './pages/student/StudentWalletPage.jsx'
-import StudentStatsPage from './pages/student/StudentStatsPage.jsx'
+const StudentCoursesPage = lazy(() => import('./pages/student/StudentCoursesPage.jsx'))
+const StudentCourseDetailPage = lazy(() => import('./pages/student/StudentCourseDetailPage.jsx'))
+const StudentAssignmentsPage = lazy(() => import('./pages/student/StudentAssignmentsPage.jsx'))
+const StudentGradesPage = lazy(() => import('./pages/student/StudentGradesPage.jsx'))
+const StudentAssessmentsPage = lazy(() => import('./pages/student/StudentAssessmentsPage.jsx'))
+const StudentAssessmentAttemptPage = lazy(() => import('./pages/student/StudentAssessmentAttemptPage.jsx'))
+const StudentAssessmentResultPage = lazy(() => import('./pages/student/StudentAssessmentResultPage.jsx'))
+const StudentSelectionPage = lazy(() => import('./pages/student/StudentSelectionPage.jsx'))
+const StudentLandingPage = lazy(() => import('./pages/student/StudentLandingPage.jsx'))
+const StudentTeacherCoursesPage = lazy(() => import('./pages/student/StudentTeacherCoursesPage.jsx'))
+const StudentCheckoutPage = lazy(() => import('./pages/student/StudentCheckoutPage.jsx'))
+const StudentRedeemCodePage = lazy(() => import('./pages/student/StudentRedeemCodePage.jsx'))
+const StudentWalletPage = lazy(() => import('./pages/student/StudentWalletPage.jsx'))
+const StudentStatsPage = lazy(() => import('./pages/student/StudentStatsPage.jsx'))
 import StudentLandingLayout from './components/layout/StudentLandingLayout.jsx'
 import HomePage from './pages/HomePage.jsx'
 
-import PendingApprovalPage from './pages/PendingApprovalPage.jsx'
-import AccountRejectedPage from './pages/AccountRejectedPage.jsx'
+const PendingApprovalPage = lazy(() => import('./pages/PendingApprovalPage.jsx'))
+const AccountRejectedPage = lazy(() => import('./pages/AccountRejectedPage.jsx'))
 
-import TeacherPublicPage from './pages/public/TeacherPublicPage.jsx'
-import CoursePreviewPage from './pages/public/CoursePreviewPage.jsx'
-import SubjectCoursesPage from './pages/public/SubjectCoursesPage.jsx'
-import SearchResultsPage from './pages/public/SearchResultsPage.jsx'
-import JoinTeachersPage from './pages/JoinTeachersPage.jsx'
-import MotivationalMessageAdminPage from './pages/shared/MotivationalMessageAdminPage.jsx'
+const TeacherPublicPage = lazy(() => import('./pages/public/TeacherPublicPage.jsx'))
+const CoursePreviewPage = lazy(() => import('./pages/public/CoursePreviewPage.jsx'))
+const SubjectCoursesPage = lazy(() => import('./pages/public/SubjectCoursesPage.jsx'))
+const SearchResultsPage = lazy(() => import('./pages/public/SearchResultsPage.jsx'))
+const JoinTeachersPage = lazy(() => import('./pages/JoinTeachersPage.jsx'))
+const MotivationalMessageAdminPage = lazy(() => import('./pages/shared/MotivationalMessageAdminPage.jsx'))
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoading />}><Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/teachers/:teacherId" element={<TeacherPublicPage />} />
       <Route path="/subjects/:subject" element={<SubjectCoursesPage />} />
@@ -194,6 +196,6 @@ export default function App() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></Suspense>
   )
 }

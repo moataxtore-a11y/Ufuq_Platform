@@ -1,3 +1,4 @@
+import WhatsAppButton from '../ui/WhatsAppButton.jsx'
 import { Link } from 'react-router-dom'
 import logo from '../../cvg/logo (2)_3.webp'
 import CompanyCredit from './CompanyCredit.jsx'
@@ -54,6 +55,7 @@ export default function SiteFooter() {
         <CompanyCredit />
       </nav>
       <div className="site-footer-social"><h3>تابعنا على</h3><div>
+        <WhatsAppButton />
         {['facebook', 'instagram', 'youtube'].map(name => <a key={name} href={'https://www.' + name + '.com'} target="_blank" rel="noreferrer" aria-label={name}><BrandIcon name={name} /></a>)}
       </div></div>
     </div>

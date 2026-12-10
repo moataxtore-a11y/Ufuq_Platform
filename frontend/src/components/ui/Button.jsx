@@ -3,15 +3,15 @@ import { cn } from '../../utils/cn.js'
 
 export default function Button({ className, variant = 'default', size = 'md', asChild = false, loading = false, children, ...props }) {
   const classes = cn(
-    'inline-flex justify-center items-center gap-2 rounded-xl font-semibold whitespace-nowrap',
+    'ui-button inline-flex justify-center items-center gap-2 rounded-xl font-semibold whitespace-nowrap',
     'transition-all duration-200 ease-out',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
     'disabled:opacity-50 disabled:pointer-events-none',
     'active:scale-[0.98]',
     variant === 'default' && [
       'bg-brand text-white border border-brand/30',
-      'shadow-[0_2px_8px_rgba(58,41,32,0.2)]',
-      'hover:bg-brand-600 hover:shadow-[0_4px_16px_rgba(58,41,32,0.3)]',
+
+      'hover:bg-brand-600 ',
       'focus-visible:ring-brand/40 focus-visible:ring-offset-[#E8D8C3]',
       'dark:focus-visible:ring-offset-[#291C16]',
     ],

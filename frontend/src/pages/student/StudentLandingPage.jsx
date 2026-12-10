@@ -136,45 +136,11 @@ export default function StudentLandingPage() {
   }
 
   return (
-    <div>
-      <div className={'flex items-center justify-center gap-3 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-        <div className={(isRtl ? 'text-right' : 'text-left') + ' flex flex-col items-center'}>
-          <div className="inline-flex items-center gap-2 bg-white/70 dark:bg-white/[0.06] px-3 py-1 border border-black/5 dark:border-white/10 rounded-full font-semibold text-slate-700 dark:text-slate-200 text-xs">
-            <span className="bg-brand-500 rounded-full w-1.5 h-1.5" />
-            {isRtl ? 'مساحة الطالب' : 'Student workspace'}
-          </div>
-          <div className="mt-3 text-center">
-            <h1 className="font-extrabold text-slate-900 dark:text-slate-100 text-3xl sm:text-5xl leading-[1.1]">
-              {isRtl ? (
-                <>
-                  <span className="text-slate-900 dark:text-white">كورساتك</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-slate-900 dark:text-white">Your Courses</span>
-                </>
-              )}
-            </h1>
-            <svg
-              className="mx-auto mt-2 w-full max-w-[520px] h-4"
-              viewBox="0 0 520 30"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M10 20 C 130 6, 390 6, 510 20"
-                stroke="#3A2920"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <p className="mt-2 text-slate-600 dark:text-slate-300 text-sm text-center">
-            {isRtl ? 'هتلاقي كل كورساتك هنا و كل كورسات مدرسينك و كل المدرسين المتاحين على المنصة🌿' : 'You will find all your courses here, all your teachers courses, and all the teachers available on the platform.🌿'}
-          </p>
-        </div>
-      </div>
+    <div className="workspace-home">
+      <header className="workspace-page-heading">
+        <h1>{isRtl ? 'كورساتك، وخطوتك الجاية.' : 'Your courses. Your next step.'}</h1>
+        <p>{isRtl ? 'كمّل تعلّمك، تابع دروسك، واكتشف محتوى يناسب هدفك.' : 'Continue learning, follow your lessons, and explore your next course.'}</p>
+      </header>
 
       <div className="mt-6">
         <div className={isRtl ? 'text-right' : 'text-left'}>
@@ -246,7 +212,7 @@ export default function StudentLandingPage() {
           </div>
           <p className="mt-2 text-slate-700 dark:text-slate-200 text-base sm:text-lg leading-7">
             {isRtl
-              ? 'ريحنا دماغك وجمعنا لك كورسات على مزاجك، مختارة بحب وعناية كأننا بنعمل شوبينج لأحسن شوية كورسات تساعدك وتنميك! 🌟'
+              ? 'اختار كورس مناسب لخطوتك الجاية. '
               : "We've picked some courses for you, carefully chosen to help you grow."}
           </p>
         </div>

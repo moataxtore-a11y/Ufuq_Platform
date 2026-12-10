@@ -327,7 +327,7 @@ export default function JoinTeachersPage() {
   }
 
   return (
-    <div className="relative flex flex-col min-h-screen overflow-hidden">
+    <div className="auth-screen relative flex flex-col min-h-screen overflow-hidden">
       <AnimatedBackdrop />
       <SiteHeader />
 

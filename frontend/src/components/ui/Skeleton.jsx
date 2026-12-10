@@ -5,7 +5,7 @@ export function Skeleton({ className, ...props }) {
     <div
       className={cn(
         'animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/[0.08] relative overflow-hidden',
-        'before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_0.9s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/70 dark:before:via-white/10 before:to-transparent',
+
         className
       )}
       {...props}

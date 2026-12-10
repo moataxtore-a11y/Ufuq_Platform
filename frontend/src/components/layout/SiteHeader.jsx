@@ -8,7 +8,7 @@ import defaultProfileAvatar from '../../cvg/profile.svg'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { cn } from '../../utils/cn.js'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { api } from '../../utils/api.js'
 import { Modal } from '../ui/Modal.jsx'
 import Input from '../ui/Input.jsx'
@@ -22,6 +22,7 @@ export default function SiteHeader() {
 
   const [open, setOpen] = useState(false)
 
+  const searchInputId = useId()
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchLoading, setSearchLoading] = useState(false)
@@ -553,55 +554,30 @@ export default function SiteHeader() {
             setSearchQuery('')
           }
         }}
-        title={isRtl ? 'ابحث في كورسات الموقع..' : 'Search courses'}
-        contentClassName="bg-[#291C16] border-white/10 rounded-3xl"
-        bodyClassName="bg-[#291C16]"
+        title={isRtl ? 'ما الذي تريد تعلّمه؟' : 'What would you like to learn?'}
+        description={isRtl ? 'ابحث عن كورس أو مدرّس أو مادة دراسية.' : 'Search for a course, teacher, or subject.'}
+        dir={isRtl ? 'rtl' : 'ltr'}
+        contentClassName="site-search-modal"
+        bodyClassName="site-search-body"
       >
-        <div className={cn('gap-5 grid', isRtl ? 'text-right' : 'text-left')}>
-          <div className={cn('flex items-center gap-2', isRtl ? 'flex-row' : 'flex-row-reverse')}>
-            <Search className="w-5 h-5 text-brand" />
-            <div className="font-semibold text-white text-sm">
-              {isRtl ? 'ابحث بكلمة وسيتم عرض النتائج في صفحة البحث' : 'Type a keyword and open results page'}
-            </div>
+        <form className="site-search-form" onSubmit={event => { event.preventDefault(); runSearch() }}>
+          <p className="site-search-description">{isRtl ? 'ابحث باسم الكورس أو المدرّس أو المادة، واعثر على خطوتك التالية.' : 'Find a course, teacher, or subject for your next step.'}</p>
+          <label htmlFor={searchInputId} className="site-search-label">{isRtl ? 'كلمة البحث' : 'Search term'}</label>
+          <div className="site-search-field">
+            <Search size={21} aria-hidden="true" />
+            <input id={searchInputId} type="search" autoFocus autoComplete="off" enterKeyHint="search" value={searchQuery}
+              onChange={event => { setSearchQuery(event.target.value); setSearchError('') }}
+              placeholder={isRtl ? 'مثال: اللغة العربية' : 'e.g. Mathematics'}
+              aria-describedby={searchError ? searchInputId + '-error' : undefined} />
           </div>
-
-          <div className="relative">
-            <div
-              className={cn(
-                'flex items-center gap-3 bg-white/[0.06] px-4 py-3 border-0 rounded-2xl transition',
-                'outline-none focus:outline-none focus-within:outline-none focus-within:ring-0 focus-within:ring-offset-0 shadow-none',
-                isRtl ? 'flex-row' : 'flex-row-reverse'
-              )}
-            >
-              <Search className="w-5 h-5 text-white/60 shrink-0" />
-              <Input
-                dir={isRtl ? 'rtl' : 'ltr'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isRtl ? 'اكتب كلمة للبحث...' : 'Type to search...'}
-                className="bg-transparent shadow-none px-0 py-0 border-0 focus-visible:border-transparent rounded-none outline-none focus-visible:outline-none focus:outline-none !focus-visible:ring-0 !focus-visible:ring-offset-0 h-auto text-white placeholder:text-white/50"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    runSearch()
-                  }
-                }}
-              />
-            </div>
+          <div className="site-search-examples"><span>{isRtl ? 'جرّب البحث عن' : 'Try searching for'}</span>
+            {(isRtl ? ['اللغة العربية','الرياضيات','الفيزياء'] : ['Arabic','Mathematics','Physics']).map(term => <button key={term} type="button" onClick={() => { setSearchQuery(term); document.getElementById(searchInputId)?.focus() }}>{term}</button>)}
           </div>
-
-          <Button
-            type="button"
-            className="bg-brand shadow-[0_18px_40px_rgba(0,0,0,0.35)] hover:brightness-95 py-2 rounded-2xl w-full min-h-[48px] text-white leading-relaxed"
-            onClick={runSearch}
-            disabled={searchLoading}
-          >
-            {searchLoading ? <Spinner className="w-4 h-4" /> : null}
-            {isRtl ? 'بحث' : 'Search'}
+          <Button type="submit" className="site-search-submit" loading={searchLoading} disabled={!searchQuery.trim() || searchLoading}>
+            <Search size={18} aria-hidden="true" />{isRtl ? 'عرض نتائج البحث' : 'Show search results'}
           </Button>
-
-          {searchError ? <div className="text-rose-200 text-sm">{searchError}</div> : null}
-        </div>
+          {searchError && <p id={searchInputId + '-error'} role="alert" className="form-error">{searchError}</p>}
+        </form>
       </Modal>
     </>
   )

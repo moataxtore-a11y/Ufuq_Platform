@@ -26,6 +26,24 @@ export default function ThemeToggle({ className = '' }) {
     }
   }, [theme])
 
+  useEffect(() => {
+    const syncTheme = event => {
+      const next = event.type === 'storage' ? event.newValue : event.detail
+      if (next === 'light' || next === 'dark') setTheme(next)
+    }
+    const syncStorage = event => { if (event.key === 'theme') syncTheme(event) }
+    window.addEventListener('ufuq:theme-change', syncTheme)
+    window.addEventListener('storage', syncStorage)
+    return () => {
+      window.removeEventListener('ufuq:theme-change', syncTheme)
+      window.removeEventListener('storage', syncStorage)
+    }
+  }, [])
+  function toggleTheme() {
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
+    setTheme(next)
+    window.dispatchEvent(new CustomEvent('ufuq:theme-change', { detail:next }))
+  }
   const isDark = theme === 'dark'
 
   const trackCls = useMemo(() => {
@@ -47,7 +65,8 @@ export default function ThemeToggle({ className = '' }) {
     <button
       type="button"
       aria-label="Toggle theme"
-      onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      onClick={toggleTheme}
+      aria-pressed={isDark}
       className={`inline-flex items-center justify-center shrink-0 h-9 ${className}`.trim()}
     >
       <span className={trackCls}>

@@ -9,6 +9,7 @@ export default function SubjectsSection() {
   const { isRtl, t } = useLanguage()
   const navigate = useNavigate()
 
+  const [reloadKey, setReloadKey] = useState(0)
   const [state, setState] = useState({ status: 'loading', byYear: {}, error: '' })
   const [expandedYears, setExpandedYears] = useState({})
 
@@ -48,7 +49,7 @@ export default function SubjectsSection() {
     return () => {
       alive = false
     }
-  }, [isRtl, years])
+  }, [isRtl, years, reloadKey])
 
   function toggleExpand(yearKey) {
     setExpandedYears((prev) => ({ ...prev, [yearKey]: !prev?.[yearKey] }))
@@ -91,7 +92,7 @@ export default function SubjectsSection() {
 
           {state.status === 'error' ? (
             <div className="bg-white/75 dark:bg-[#30221B] p-5 border border-black/5 dark:border-white/10 rounded-3xl text-slate-700 dark:text-slate-200 text-sm">
-              {state.error}
+              <span>{isRtl ? 'تعذر تحميل المحتوى. تأكد من الاتصال وحاول مرة أخرى.' : 'Could not load content. Please try again.'}</span><button type="button" className="ui-retry" onClick={() => setReloadKey(key => key + 1)}>{isRtl ? 'إعادة المحاولة' : 'Try again'}</button>
             </div>
           ) : null}
 

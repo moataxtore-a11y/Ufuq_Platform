@@ -1,3 +1,6 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowUpLeft, Check } from 'lucide-react'
+import studyCompanion from '../../assets/home/student.webp'
 import { Link } from 'react-router-dom'
 import motivationArtwork from '../../assets/home/motivation-reference.svg'
 import character from '../../assets/home/art-0.webp'
@@ -12,14 +15,104 @@ export function IntroSection() {
   </section>
 }
 const steps = [
-  ['اختار صفك ومادتك', 'حدد الصف الدراسي والمادة اللي عايز تبدأ فيها، وخلي رحلتك مناسبة ليك من البداية.'],
-  ['شوف الدرس وافهم', 'شرح واضح، أمثلة وتطبيقات، وكل اللي محتاجه عشان تستوعب المعلومة وتثبتها عندك.'],
-  ['جرّب نفسك', 'حل التدريبات والاختبارات، واعرف مستواك وراجع اللي محتاج تشتغل عليه.'],
-  ['تابع تقدمك', 'اعرف وصلت لفين وإيه الخطوة الجاية، وخليك دايمًا شايف طريقك قدامك.'],
-  ['كمّل مشوارك', 'كل خطوة بتفرق، ومع كل درس وتدريب بتقرب من حلمك. إحنا معاك لحد ما تحقق هدفك.']
+  { title:'اختر صفك ومادتك', heading:'بداية مناسبة لك.', text:'حدّد صفك الدراسي، واختر المادة التي تريد دراستها. ستجد المحتوى المناسب في مكان واحد، لتبدأ بخطوة واضحة.', points:['مواد مرتّبة حسب الصف الدراسي', 'اختيار المدرّس المناسب لطريقتك', 'وصول مباشر إلى الكورسات المتاحة'], action:'استكشف المواد', href:'#subjects' },
+  { title:'شاهد الدرس وافهم', heading:'افهم الفكرة، ولا تكتفِ بحفظها.', text:'ابدأ الدرس في الوقت المناسب لك. ارجع إلى الشرح والأمثلة كلما احتجت، وخذ وقتك حتى تتّضح الفكرة.', points:['شرح بالفيديو يمكنك الرجوع إليه', 'دروس مرتّبة داخل كل كورس', 'ملفات ومرفقات تساعدك على المراجعة'], action:'اختر مدرّسك', href:'#choose-teachers' },
+  { title:'جرّب نفسك', heading:'حوّل الفهم إلى تطبيق.', text:'بعد الشرح، حان دورك. حلّ الواجبات والاختبارات لتعرف ما أتقنته، وما تحتاج إلى مراجعته.', points:['واجبات على محتوى الدروس', 'اختبارات تقيس فهمك', 'درجات تساعدك على تحديد مستواك'], action:'ابدأ التعلّم', href:'/register' },
+  { title:'تابع تقدّمك', heading:'اعرف أين وصلت.', text:'تابع الدروس التي أنهيتها ونتائجك في مكان واحد. حدّد خطوتك التالية، وراجع النقاط التي تحتاج إلى اهتمام.', points:['متابعة تقدّمك في الدروس', 'نتائج الاختبارات والواجبات', 'مساحة خاصة بكورساتك'], action:'ادخل إلى حسابك', href:'/login' },
+  { title:'واصل رحلتك', heading:'كل خطوة تقرّبك من هدفك.', text:'درس بعد درس، وتدريب بعد تدريب. ابنِ عادتك في المذاكرة، وواصل رحلتك على مهل وبهدف واضح.', points:['كورساتك متاحة في حسابك', 'تعلّم في الوقت المناسب لك', 'ارجع إلى المحتوى وقت المراجعة'], action:'ابدأ رحلتك مع أُفُق', href:'/register' }
 ]
 export function StudySteps() {
-  return <section className="home-steps" dir="rtl"><h2>إزاي أُفُق بتسهّل عليك المذاكرة؟</h2><p>كل خطوة في المنصة معمولة عشان تخلي رحلتك التعليمية أسهل وأوضح.</p><div className="home-steps-grid">{steps.map(([title, text], i) => <article key={title}><span className="home-step-number">{i + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+  const [activeStep, setActiveStep] = useState(0)
+  const instanceId = useId()
+  const sectionRef = useRef(null)
+  const stageRef = useRef(null)
+  const [scrollEnabled, setScrollEnabled] = useState(false)
+  useEffect(() => {
+    const section = sectionRef.current
+    const stage = stageRef.current
+    const header = document.querySelector('.site-header')
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let enabled = !media.matches
+    function updateStep() {
+      frame = 0
+      if (!enabled) return
+      const top = section.getBoundingClientRect().top
+      const offset = Number.parseFloat(section.style.getPropertyValue('--journey-header')) || 0
+      const distance = offset - top
+      const index = Math.max(0, Math.min(steps.length - 1, Math.floor((distance + 1) / stage.offsetHeight)))
+      setActiveStep(index)
+    }
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateStep)
+    }
+    function measure() {
+      const headerHeight = header?.getBoundingClientRect().height || 0
+      section.style.setProperty('--journey-header', `${headerHeight}px`)
+      scheduleUpdate()
+    }
+    function updatePreference() {
+      enabled = !media.matches
+      setScrollEnabled(enabled)
+      measure()
+    }
+    const resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(stage)
+    if (header) resizeObserver.observe(header)
+    window.addEventListener('scroll', scheduleUpdate, { passive:true })
+    window.addEventListener('resize', measure)
+    media.addEventListener('change', updatePreference)
+    updatePreference()
+    return () => {
+      cancelAnimationFrame(frame)
+      resizeObserver.disconnect()
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', measure)
+      media.removeEventListener('change', updatePreference)
+    }
+  }, [])
+  function chooseStep(index) {
+    setActiveStep(index)
+    if (!scrollEnabled || !sectionRef.current || !stageRef.current) return
+    const section = sectionRef.current
+    const offset = Number.parseFloat(section.style.getPropertyValue('--journey-header')) || 0
+    const top = window.scrollY + section.getBoundingClientRect().top - offset
+    // Native page scrolling keeps clicks, touch, keys and the scrollbar in sync.
+    window.scrollTo({ top:top + (index + 0.2) * stageRef.current.offsetHeight, behavior:'instant' })
+  }
+  const step = steps[activeStep]
+  function onStepKey(event, index) {
+    let next = index
+    if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') next = (index + 1) % steps.length
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowRight') next = (index - 1 + steps.length) % steps.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = steps.length - 1
+    else return
+    event.preventDefault()
+    chooseStep(next)
+    document.getElementById(`${instanceId}-step-${next}`)?.focus()
+  }
+  return <section ref={sectionRef} className={`home-steps learning-journey${scrollEnabled ? ' journey-scroll-enabled' : ''}`} dir="rtl" aria-labelledby={`${instanceId}-heading`}>
+    <div ref={stageRef} className="journey-stage">
+    <header className="journey-heading"><h2 id={`${instanceId}-heading`}>إزاي أُفُق بتسهّل<br />عليك المذاكرة؟</h2><p>من اختيار مادتك حتى متابعة تقدّمك.<br />خمس خطوات واضحة، وكل خطوة تبني على ما قبلها.</p></header>
+    <div className="journey-layout">
+      <div className="journey-tabs" role="tablist" aria-label="خطوات التعلّم" aria-orientation="vertical">
+        {steps.map((item, index) => <button key={item.title} title={item.title} type="button" role="tab" id={`${instanceId}-step-${index}`} aria-selected={activeStep === index} aria-controls={`${instanceId}-panel`} tabIndex={activeStep === index ? 0 : -1} onClick={() => chooseStep(index)} onKeyDown={event => onStepKey(event,index)}>
+          <span className="journey-step-number" aria-hidden="true">{index + 1}</span><span>{item.title}</span><ArrowUpLeft size={18} aria-hidden="true" />
+        </button>)}
+      </div>
+      <div className="journey-panel" role="tabpanel" id={`${instanceId}-panel`} aria-labelledby={`${instanceId}-step-${activeStep}`} tabIndex={0}>
+        <div className="journey-panel-copy" key={activeStep}>
+          <h3>{step.heading}</h3><p>{step.text}</p>
+          <ul>{step.points.map(point => <li key={point}><Check size={17} aria-hidden="true"/><span>{point}</span></li>)}</ul>
+          {step.href.startsWith('#') ? <a className="home-button" href={step.href}>{step.action}<ArrowUpLeft size={18}/></a> : <Link className="home-button" to={step.href}>{step.action}<ArrowUpLeft size={18}/></Link>}
+        </div>
+        <div className="journey-art"><img src={studyCompanion} alt="رفيق التعلّم يذاكر على الكمبيوتر" loading="lazy" /></div>
+      </div>
+    </div>
+    <div className="journey-scroll-cue" aria-hidden="true"><span>{activeStep === steps.length - 1 ? 'تابع التمرير لاستكمال رحلتك' : 'مرّر لاكتشاف الخطوة التالية'}</span><span>{activeStep + 1} / {steps.length}</span></div>
+    </div>
+  </section>
 }
 export function MotivationSection() {
   return <section className="home-motivation-reference" dir="rtl" aria-labelledby="motivation-title">

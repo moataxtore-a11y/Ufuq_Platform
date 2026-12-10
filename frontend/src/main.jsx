@@ -4,24 +4,36 @@ import { BrowserRouter, useLocation } from 'react-router-dom'
 import { I18nextProvider } from 'react-i18next'
 import App from './App.jsx'
 import './index.css'
+import './ui-refresh.css'
 import { ToastProvider } from './components/ui/toast.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { useLanguage } from './context/LanguageContext.jsx'
 import i18n from './i18n/i18n.js'
-import WhatsAppButton from './components/ui/WhatsAppButton.jsx'
 
 function ScrollToTop() {
   const location = useLocation()
   React.useLayoutEffect(() => {
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-      if (document?.documentElement) document.documentElement.scrollTop = 0
-      if (document?.body) document.body.scrollTop = 0
-    } catch {
-      // ignore
+    let frameId
+    let observer
+    if (location.hash) {
+      const scrollToAnchor = () => {
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+        if (!target) return false
+        target.scrollIntoView({ block:'start', behavior:'auto' })
+        return true
+      }
+      frameId = requestAnimationFrame(() => {
+        if (!scrollToAnchor()) {
+          observer = new MutationObserver(() => { if (scrollToAnchor()) observer.disconnect() })
+          observer.observe(document.getElementById('root'), { childList:true, subtree:true })
+        }
+      })
+    } else {
+      window.scrollTo({ top:0, left:0, behavior:'auto' })
     }
-  }, [location.pathname, location.search])
+    return () => { cancelAnimationFrame(frameId); observer?.disconnect() }
+  }, [location.pathname, location.search, location.hash])
   return null
 }
 
@@ -131,7 +143,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <ScrollToTop />
               <RouteTitle />
-              <WhatsAppButton />
               <App />
             </BrowserRouter>
           </AuthProvider>

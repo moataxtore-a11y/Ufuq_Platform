@@ -112,7 +112,7 @@ export default function CourseCard({ course, isRtl, badge, ctaLabel, onOpen, foo
         }
       }}
       className={cn(
-        'group rounded-[1.25rem] overflow-hidden text-left transition-all duration-300 ease-out',
+        'ui-course-card group rounded-[1.25rem] overflow-hidden text-left transition-all duration-300 ease-out',
         'bg-white/80 dark:bg-white/[0.04] backdrop-blur-glass shadow-glass-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-slate-200/50 dark:border-white/10 relative',
         'hover:-translate-y-2 hover:shadow-glow-brand hover:border-brand/40'
       )}
