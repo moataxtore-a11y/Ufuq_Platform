@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowUpLeft, Check } from 'lucide-react'
+import { ArrowUpLeft, Check, Flag, Footprints } from 'lucide-react'
 import studyCompanion from '../../assets/home/student.webp'
 import { Link } from 'react-router-dom'
-import motivationArtwork from '../../assets/home/motivation-reference.svg'
 import character from '../../assets/home/art-0.webp'
 import team from '../../assets/home/art-3.webp'
 import student from '../../assets/home/study-illustration.svg'
@@ -115,10 +114,15 @@ export function StudySteps() {
   </section>
 }
 export function MotivationSection() {
-  return <section className="home-motivation-reference" dir="rtl" aria-labelledby="motivation-title">
-    <h2 id="motivation-title" className="sr-only">كل خطوة صغيرة بتفرق.</h2>
-    <p className="sr-only">درس خلصته، اختبار عديته، معلومة فهمتها، هدف قربت منه. استمر.. إنت أقرب مما تتخيل.</p>
-    <img src={motivationArtwork} alt="" aria-hidden="true" loading="lazy" />
+  const milestones = ['درس فهمته', 'اختبار اجتزته', 'معلومة أتقنتها', 'هدف اقتربت منه']
+  return <section className="home-motivation-reference motivation-section" dir="rtl" aria-labelledby="motivation-title">
+    <div className="motivation-inner">
+      <div className="motivation-main">
+        <div className="motivation-copy"><h2 id="motivation-title">كل خطوة صغيرة<br /><span>بتفرق.</span></h2><p>تقدّمك مش في عدد الساعات، بل في كل فكرة فهمتها وتدريب تعلّمت منه. خذ رحلتك خطوة بخطوة، وابنِ على كل إنجاز.</p><a className="motivation-link" href="#featured">استكشف الكورسات<ArrowUpLeft size={20} aria-hidden="true" /></a></div>
+        <ul className="motivation-milestones" aria-label="كل إنجاز يقرّبك من هدفك">{milestones.map(item => <li key={item}><Check size={22} aria-hidden="true" /><span>{item}</span></li>)}</ul>
+      </div>
+      <div className="motivation-footer"><p>استمر، أنت أقرب مما تتخيّل.</p><div className="motivation-path" aria-hidden="true"><Footprints className="motivation-walker" size={30}/><span /><Flag size={30}/></div></div>
+    </div>
   </section>
 }
 export function HomeCta() {
