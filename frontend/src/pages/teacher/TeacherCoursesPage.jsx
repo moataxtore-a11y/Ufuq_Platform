@@ -3,6 +3,8 @@ import { api } from '../../utils/api.js'
 import Button from '../../components/ui/Button.jsx'
 import Input from '../../components/ui/Input.jsx'
 import Spinner from '../../components/ui/Spinner.jsx'
+import Textarea from '../../components/ui/Textarea.jsx'
+import { ImagePlus, Check, Upload } from 'lucide-react'
 import { Skeleton } from '../../components/ui/Skeleton.jsx'
 import { Modal } from '../../components/ui/Modal.jsx'
 import { useToast } from '../../components/ui/toast.jsx'
@@ -111,6 +113,7 @@ function CreateCourseModal({ open, onOpenChange, onCreated }) {
   const [courseType, setCourseType] = useState('monthly')
   const [thumbnailFile, setThumbnailFile] = useState(null)
   const [thumbnailName, setThumbnailName] = useState('')
+  const [thumbnailPreview, setThumbnailPreview] = useState('')
   const [loading, setLoading] = useState(false)
 
   const { isRtl, t } = useLanguage()
@@ -143,6 +146,13 @@ function CreateCourseModal({ open, onOpenChange, onCreated }) {
     }
   }, [open])
 
+  useEffect(() => {
+    if (!thumbnailFile) { setThumbnailPreview(''); return }
+    const url = URL.createObjectURL(thumbnailFile)
+    setThumbnailPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [thumbnailFile])
+
   const priceNumber = useMemo(() => {
     if (!isPaid) return 0
     const p = price === '' ? NaN : Number(price)
@@ -170,12 +180,6 @@ function CreateCourseModal({ open, onOpenChange, onCreated }) {
     try {
       setLoading(true)
 
-      let thumbnailUrl = ''
-      if (thumbnailFile) {
-        const up = await uploadFile(thumbnailFile, '/uploads', { maxSide: 1920 })
-        thumbnailUrl = up.url
-      }
-
       const p = isPaid ? (price === '' ? NaN : Number(price)) : 0
       if (!Number.isFinite(p) || p < 0) {
         notify({ title: t('coursesManage.createFailed'), description: t('coursesManage.priceMustBeNonNegative'), variant: 'destructive' })
@@ -191,7 +195,13 @@ function CreateCourseModal({ open, onOpenChange, onCreated }) {
       }
       const d = p <= 0 ? 0 : dRaw
 
-      await api.post('/courses', { title, description, thumbnailUrl, price: p, discountPercent: d, section, gradeYear, courseType, pinned })
+      let thumbnailUrl = ''
+      if (thumbnailFile) {
+        const up = await uploadFile(thumbnailFile, '/uploads', { maxSide: 1920 })
+        thumbnailUrl = up.url
+      }
+
+      await api.post('/courses', { title: title.trim(), description: description.trim(), thumbnailUrl, price: p, discountPercent: d, section, gradeYear, courseType, pinned })
 
       notify({ title: t('coursesManage.courseCreated') })
       setTitle('')
@@ -204,215 +214,90 @@ function CreateCourseModal({ open, onOpenChange, onCreated }) {
     }
   }
 
+  const words = (ar, en) => isRtl ? ar : en
+
+  function choices(name, value, onChange, options) {
+    return <div className="course-create-choices">
+      {options.map(option => <label key={String(option.value)} className="course-create-choice">
+        <input type="radio" name={name} value={String(option.value)} checked={value === option.value} onChange={() => onChange(option.value)} />
+        <span><strong>{option.label}</strong>{option.description && <small>{option.description}</small>}</span>
+        <Check size={17} aria-hidden="true" />
+      </label>)}
+    </div>
+  }
+
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={t('coursesManage.createCourse')}>
-      <form onSubmit={submit} className="gap-3 grid">
-        <div className="gap-1 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{t('coursesManage.formTitle')}</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </div>
-        <div className="gap-1 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{t('coursesManage.formDescription')}</label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={5}
-            className="bg-white dark:bg-[#30221B] px-3 py-2 border border-black/5 dark:border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/40 w-full text-slate-900 dark:placeholder:text-slate-500 dark:text-white placeholder:text-slate-400 text-sm"
-          />
-        </div>
-        <div className="gap-2 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{t('coursesManage.formCourseType')}</label>
-          <div className={
-            'flex items-center gap-2 bg-white/70 dark:bg-white/[0.04] p-1 border border-black/5 dark:border-white/10 rounded-2xl ' +
-            (isRtl ? 'flex-row-reverse' : 'flex-row')
-          }
-          >
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setIsPaid(false)}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (!isPaid
-                  ? 'bg-brand/15 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {t('coursesManage.free')}
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setIsPaid(true)}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (isPaid
-                  ? 'bg-brand/15 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {t('coursesManage.paid')}
-            </button>
-          </div>
-        </div>
-
-        <div className="gap-2 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{isRtl ? 'تثبيت الكورس' : 'Pin course'}</label>
-          <div
-            className={
-              'flex items-center gap-2 bg-white/70 dark:bg-white/[0.04] p-1 border border-black/5 dark:border-white/10 rounded-2xl ' +
-              (isRtl ? 'flex-row-reverse' : 'flex-row')
-            }
-          >
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setPinned(true)}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (pinned
-                  ? 'bg-brand/20 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {isRtl ? 'مثبّت' : 'Pinned'}
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setPinned(false)}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (!pinned
-                  ? 'bg-brand/20 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {isRtl ? 'غير مثبّت' : 'Not pinned'}
-            </button>
-          </div>
-        </div>
-        {isPaid ? (
-          <div className="gap-1 grid">
-            <label className="text-slate-600 dark:text-slate-200 text-sm">{t('coursesManage.price')}</label>
-            <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0" />
-          </div>
-        ) : null}
-
-        {isPaid ? (
-          <div className="gap-1 grid">
-            <label className="text-slate-600 dark:text-slate-200 text-sm">{isRtl ? 'نسبة الخصم %' : 'Discount %'}</label>
-            <Input value={discountPercent} onChange={(e) => setDiscountPercent(e.target.value)} placeholder="0" />
-            {Number.isFinite(priceNumber) ? (
-              <div className="mt-1 text-slate-600 dark:text-slate-300 text-xs">
-                <div className="flex flex-wrap gap-x-3 gap-y-1">
-                  <span>{isRtl ? 'قبل الخصم:' : 'Before:'} <span className="font-semibold">{priceNumber.toFixed(2)}</span></span>
-                  {Number.isFinite(discountedPrice) ? (
-                    <span>{isRtl ? 'بعد الخصم:' : 'After:'} <span className="font-semibold">{discountedPrice.toFixed(2)}</span></span>
-                  ) : null}
-                </div>
+    <Modal open={open} onOpenChange={value => { if (!loading) onOpenChange(value) }} title={t('coursesManage.createCourse')}
+      dir={isRtl ? 'rtl' : 'ltr'} size="lg" contentClassName="course-create-modal" bodyClassName="course-create-body"
+      description={words('أضف تفاصيل الكورس، وحدد الطلاب المستهدفين والسعر.', 'Add course details, audience and pricing.')}>
+      <form onSubmit={submit} className="course-create-form" aria-busy={loading}>
+        <fieldset disabled={loading} className="course-create-scroll">
+          <p className="course-create-intro">{words('جهّز كورسك القادم. ابدأ بالتفاصيل، ثم حدّد طريقة الاشتراك.', 'Prepare your next course. Start with the details, then choose access and pricing.')}</p>
+          <section className="course-create-section" aria-labelledby="course-details-heading">
+            <h3 id="course-details-heading">{words('تفاصيل الكورس', 'Course details')}</h3>
+            <Input label={t('coursesManage.formTitle')} value={title} onChange={e => setTitle(e.target.value)} required
+              placeholder={words('مثال: اللغة العربية — الشهر الأول', 'e.g. Arabic — first month')} />
+            <Textarea label={t('coursesManage.formDescription')} value={description} onChange={e => setDescription(e.target.value)} rows={3}
+              placeholder={words('ماذا سيتعلّم الطالب في هذا الكورس؟', 'What will students learn in this course?')} />
+            <div className="course-create-upload">
+              <div className="course-create-image">{thumbnailPreview ? <img src={thumbnailPreview} alt={words('معاينة غلاف الكورس', 'Course cover preview')} /> : <ImagePlus size={26} aria-hidden="true" />}</div>
+              <div className="course-create-upload-info">
+                <label className="form-label" htmlFor="teacher-course-thumb">{t('coursesManage.thumbnail')}</label>
+                <p title={thumbnailName}>{thumbnailName || words('أضف صورة تعبّر عن محتوى كورسك.', 'Add an image that represents your course.')}</p>
+                <label className="course-create-file-button"><Upload size={15} aria-hidden="true" />{words('اختيار صورة', 'Choose image')}
+                  <input id="teacher-course-thumb" type="file" accept="image/*" onChange={e => {
+                    const file = e.target.files?.[0]
+                    if (file && !file.type.startsWith('image/')) {
+                      notify({ title: words('اختر ملف صورة صالحًا', 'Choose a valid image file'), variant: 'destructive' })
+                      e.target.value = ''; return
+                    }
+                    if (file) { setThumbnailFile(file); setThumbnailName(file.name) }
+                    e.target.value = ''
+                  }} />
+                </label>
+                {thumbnailFile && <button className="course-create-remove" type="button" onClick={() => { setThumbnailFile(null); setThumbnailName('') }}>{words('إزالة الصورة', 'Remove image')}</button>}
               </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="gap-1 grid">
-          <label className="text-slate-600 dark:text-slate-300 text-sm">{isRtl ? 'الشعبة' : 'Section'}</label>
-          <Select value={section} onChange={(e) => setSection(e?.target?.value ?? e)} options={sectionOptions} />
-        </div>
-
-        <div className="gap-1 grid">
-          <label className="text-slate-600 dark:text-slate-300 text-sm">{isRtl ? 'السنة الدراسية' : 'Grade year'}</label>
-          <Select value={gradeYear} onChange={(e) => setGradeYear(e?.target?.value ?? e)} options={gradeYearOptions} />
-        </div>
-
-        <div className="gap-2 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{isRtl ? 'نوع الكورس' : 'Course type'}</label>
-          <div className={
-            'flex items-center gap-2 bg-white/70 dark:bg-white/[0.04] p-1 border border-black/5 dark:border-white/10 rounded-2xl ' +
-            (isRtl ? 'flex-row-reverse' : 'flex-row')
-          }
-          >
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setCourseType('monthly')}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (courseType === 'monthly'
-                  ? 'bg-brand/20 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {isRtl ? 'اشتراك شهري للمدرس' : 'Monthly subscription'}
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setCourseType('individual')}
-              className={
-                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ' +
-                (courseType === 'individual'
-                  ? 'bg-brand/20 text-slate-900 dark:text-slate-100'
-                  : 'text-slate-700 hover:bg-black/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06]')
-              }
-            >
-              {isRtl ? 'كورس منفرد للمدرس' : 'Individual course'}
-            </button>
-          </div>
-        </div>
-        <div className="gap-1 grid">
-          <label className="text-slate-600 dark:text-slate-200 text-sm">{t('coursesManage.thumbnail')}</label>
-          <input
-            id="teacher-course-thumb"
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0] || null
-              setThumbnailFile(f)
-              setThumbnailName(f?.name || '')
-              if (e.target) e.target.value = ''
-            }}
-            disabled={loading}
-          />
-          <div className={
-            'flex items-center gap-2 ' +
-            (isRtl ? 'flex-row-reverse justify-end' : 'flex-row justify-start')
-          }
-          >
-            <Button
-              type="button"
-              variant="secondary"
-              className="px-3 h-10 text-sm"
-              onClick={() => {
-                const el = document.getElementById('teacher-course-thumb')
-                if (el && typeof el.click === 'function') el.click()
-              }}
-              disabled={loading}
-            >
-              {isRtl ? 'اختر صورة' : 'Choose image'}
-            </Button>
-            <div className="min-w-0 text-slate-600 dark:text-slate-300 text-sm truncate">
-              {thumbnailName || (isRtl ? 'لم يتم اختيار ملف' : 'No file chosen')}
             </div>
-          </div>
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={loading}>
-            {t('coursesManage.cancel')}
-          </Button>
+          </section>
+          <section className="course-create-section" aria-labelledby="course-audience-heading">
+            <h3 id="course-audience-heading">{words('الطلاب والاشتراك', 'Audience and subscription')}</h3>
+            <div className="course-create-grid">
+              <Select label={words('السنة الدراسية', 'Grade year')} value={gradeYear} onChange={e => setGradeYear(e.target.value)} options={gradeYearOptions} />
+              <Select label={words('الشعبة', 'Section')} value={section} onChange={e => setSection(e.target.value)} options={sectionOptions} />
+            </div>
+            <fieldset className="course-create-group"><legend>{words('نظام الكورس', 'Course format')}</legend>
+              {choices('course-format', courseType, setCourseType, [
+                {value: 'monthly', label: words('اشتراك شهري', 'Monthly subscription'), description: words('محتوى المدرّس خلال الشهر', 'Teacher content for the month')},
+                {value: 'individual', label: words('كورس منفرد', 'Individual course'), description: words('اشتراك في هذا الكورس فقط', 'Access to this course only')}
+              ])}
+            </fieldset>
+          </section>
+          <section className="course-create-section" aria-labelledby="course-pricing-heading">
+            <h3 id="course-pricing-heading">{words('السعر والظهور', 'Pricing and visibility')}</h3>
+            <fieldset className="course-create-group"><legend>{words('إتاحة الكورس', 'Course access')}</legend>
+              {choices('course-access', isPaid, setIsPaid, [
+                {value: false, label: t('coursesManage.free'), description: words('بدون رسوم اشتراك', 'No subscription fee')},
+                {value: true, label: t('coursesManage.paid'), description: words('حدّد سعر الاشتراك', 'Set a subscription price')}
+              ])}
+            </fieldset>
+            {isPaid && <div className="course-create-pricing">
+              <div className="course-create-grid">
+                <Input label={t('coursesManage.price')} type="number" min="0" step="0.01" inputMode="decimal" required value={price} onChange={e => setPrice(e.target.value)} placeholder="0.00" />
+                <Input label={words('نسبة الخصم (%)', 'Discount (%)')} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={discountPercent} onChange={e => setDiscountPercent(e.target.value)} placeholder="0" />
+              </div>
+              {Number.isFinite(discountedPrice) && <p className="course-create-total"><span>{words('السعر بعد الخصم', 'Price after discount')}</span><strong>{discountedPrice.toFixed(2)}</strong></p>}
+            </div>}
+            <label className="course-create-pin"><span><strong>{words('تثبيت الكورس', 'Pin course')}</strong><small>{words('يظهر في مقدمة قائمة كورساتك.', 'Show at the top of your course list.')}</small></span>
+              <input type="checkbox" checked={pinned} onChange={e => setPinned(e.target.checked)} />
+            </label>
+          </section>
+        </fieldset>
+        <footer className="course-create-footer">
           <Button type="submit" disabled={loading || !title.trim()}>
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <Spinner className="border-t-white w-4 h-4" />
-                {t('coursesManage.creating')}
-              </span>
-            ) : (
-              t('coursesManage.create')
-            )}
+            {loading ? <><Spinner className="w-4 h-4" />{t('coursesManage.creating')}</> : t('coursesManage.createCourse')}
           </Button>
-        </div>
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={loading}>{t('coursesManage.cancel')}</Button>
+        </footer>
       </form>
     </Modal>
   )
