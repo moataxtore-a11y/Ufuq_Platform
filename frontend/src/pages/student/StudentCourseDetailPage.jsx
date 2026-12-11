@@ -358,7 +358,7 @@ export default function StudentCourseDetailPage() {
     <nav className="learning-breadcrumb" aria-label={words('التنقل', 'Navigation')}><Button variant="ghost" onClick={()=>navigate('/student/courses')}><BackArrow size={16} />{words('كورساتي', 'My courses')}</Button><span>{data.title}</span></nav>
     {locked ? <CoursePageHeader dir={isRtl ? 'rtl' : 'ltr'} title={data.title} description={data.description} thumbnailUrl={data.thumbnailUrl} price={data.price} discountPercent={data.discountPercent} status="locked"
       primaryAction={{label:words('شراء الكورس', 'Buy course'),onClick:()=>navigate(`/student/checkout/${courseId}`)}} secondaryAction={{label:words('معاينة الكورس', 'Preview course'),onClick:()=>navigate(`/courses/${courseId}/preview`)}} />
-      : !selectedMedia?.url && <header className="learning-course-header">
+      : <header className="learning-course-header">
         <div className="learning-course-overview">
           <p className="learning-access"><Check size={16} aria-hidden="true" />{isCourseFree ? words('الكورس متاح لك مجانًا', 'This course is free to access') : words('أنت مشترك في هذا الكورس', 'You are enrolled in this course')}</p>
           <h1>{data.title || words('الكورس', 'Course')}</h1>
