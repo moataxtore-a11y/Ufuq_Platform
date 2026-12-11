@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import SiteLayout from '../../components/layout/SiteLayout.jsx'
 import Spinner from '../../components/ui/Spinner.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -8,11 +8,10 @@ import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../components/ui/toast.jsx'
 import CoursePageHeader from '../../components/courses/CoursePageHeader.jsx'
+import { ChevronDown, BookOpen, LockKeyhole } from 'lucide-react'
 import infoIcon from '../../cvg/i.svg'
 import fileIcon from '../../cvg/file.svg'
 import vidIcon from '../../cvg/vid.svg'
-import lecIcon from '../../cvg/lec.svg'
-import xIcon from '../../cvg/X.svg'
 import noAttachIcon from '../../cvg/No attach.svg'
 
 export default function CoursePreviewPage() {
@@ -71,7 +70,7 @@ export default function CoursePreviewPage() {
 
   const title = state.data?.title || (isRtl ? 'الكورس' : 'Course')
   const thumb = state.data?.thumbnailUrl || ''
-  const stats = null
+  const stats = state.data ? { unitsCount: (state.data.units || []).length, lessonsCount: state.data.lessonsCount ?? (state.data.units || []).reduce((sum, unit) => sum + (unit.lessons || []).length, 0), videoLessonsCount: state.data.videoLessonsCount ?? 0 } : null
   const courseIsFree = Boolean(state.data?.isFree) || Number(state.data?.price || 0) <= 0
 
   function enterCourseHref() {
@@ -90,7 +89,7 @@ export default function CoursePreviewPage() {
         description: isRtl ? 'سجّل دخولك لفتح المحتوى.' : 'Please login to open content.',
         variant: 'destructive'
       })
-      navigate('/login')
+      navigate('/login', { state: { coursePreviewId: courseId } })
       return false
     }
 
@@ -304,7 +303,7 @@ export default function CoursePreviewPage() {
           <div className="flex justify-center">
             <div className={'inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 text-lg ' + (isRtl ? 'flex-row text-right' : 'flex-row-reverse text-left')}>
               <img src={noAttachIcon} alt="" aria-hidden="true" className="w-7 h-7 object-contain" />
-              <span>{isRtl ? 'سيتم اضافة المحتوى قريبا' : 'Content will be added soon'}</span>
+              <span>{isRtl ? 'سيتم إضافة المحتوى قريبًا' : 'Content will be added soon'}</span>
             </div>
           </div>
         ) : null}
@@ -334,7 +333,7 @@ export default function CoursePreviewPage() {
 
   return (
     <SiteLayout>
-      <div className="gap-5 grid" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="course-preview-page gap-5 grid" dir={isRtl ? 'rtl' : 'ltr'}>
         {state.status === 'success' ? (
           <CoursePageHeader
             dir={isRtl ? 'rtl' : 'ltr'}
@@ -349,22 +348,23 @@ export default function CoursePreviewPage() {
             discountPercent={state.data?.discountPercent || 0}
             createdAt={state.data?.createdAt}
             updatedAt={state.data?.updatedAt}
-            status={(enrolled || isAdmin) ? (courseIsFree ? 'free' : 'available') : 'locked'}
+            stats={stats}
+            actionHint={!loggedIn ? (isRtl ? 'سجّل دخولك للمتابعة، وسنرجعك إلى هذا الكورس.' : 'Sign in to continue. We’ll bring you back to this course.') : (!enrolled && !courseIsFree && auth?.role === 'student') ? (isRtl ? 'أكمل الشراء من صفحة الدفع لفتح محتوى الكورس.' : 'Complete checkout to unlock this course.') : undefined}
+            status={courseIsFree ? 'free' : (enrolled || isAdmin) ? 'available' : 'locked'}
             primaryAction={{
-              label: loggedIn
-                ? ((enrolled || isAdmin)
-                  ? (isRtl ? 'الدخول للكورس' : 'Enter course')
-                  : (courseIsFree ? (isRtl ? 'لوحة التحكم' : 'Dashboard') : (isRtl ? 'الاشتراك والدفع' : 'Checkout')))
-                : (isRtl ? 'تسجيل الدخول' : 'Login'),
+              label: enrolled || isAdmin ? (isRtl ? 'الدخول للكورس' : 'Enter course')
+                : loggedIn && auth?.role !== 'student' ? (isRtl ? 'لوحة التحكم' : 'Dashboard')
+                : courseIsFree ? (isRtl ? 'ابدأ التعلّم مجانًا' : 'Start learning for free') : (isRtl ? 'شراء الكورس' : 'Buy course'),
               onClick: () => {
                 if (!loggedIn) {
-                  navigate('/login')
+                  navigate('/login', { state: { coursePreviewId: courseId } })
                   return
                 }
                 if (enrolled || isAdmin) {
                   navigate(enterCourseHref())
                   return
                 }
+                if (auth?.role !== 'student') { navigate(dashboardHref()); return }
                 if (courseIsFree) {
                   navigate(enterCourseHref())
                   return
@@ -373,26 +373,15 @@ export default function CoursePreviewPage() {
               }
             }}
             secondaryAction={{
-              label: isRtl ? 'رجوع' : 'Back',
-              onClick: () => navigate(-1)
+              label: isRtl ? 'تصفّح الكورسات' : 'Browse courses',
+              onClick: () => navigate('/search')
             }}
           />
         ) : null}
 
-        {stats ? (
-          <div className="flex flex-wrap items-center gap-3 text-slate-700 dark:text-slate-200 text-sm">
-            <div className="bg-[rgb(247,240,229)] dark:bg-[#3A2920] px-3 py-1 border border-black/5 dark:border-white/10 rounded-full">
-              {isRtl ? 'عدد المحاضرات:' : 'Lessons:'} {stats.lessonsCount || 0}
-            </div>
-            <div className="bg-[rgb(247,240,229)] dark:bg-[#3A2920] px-3 py-1 border border-black/5 dark:border-white/10 rounded-full">
-              {isRtl ? 'عدد الفيديوهات:' : 'Videos:'} {stats.videoLessonsCount || 0}
-            </div>
-          </div>
-        ) : null}
-
         {state.status === 'loading' ? (
-          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-            <Spinner />
+          <div role="status" className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+            <Spinner /><span>{isRtl ? 'جارٍ تحميل الكورس…' : 'Loading course…'}</span>
           </div>
         ) : null}
 
@@ -400,45 +389,32 @@ export default function CoursePreviewPage() {
 
         {state.status === 'success' ? (
           <>
-            <div className="bg-white dark:bg-[#35261E] p-5 border border-black/5 dark:border-white/10 rounded-3xl">
-              <div className="font-semibold text-slate-900 dark:text-white">
-                {isRtl ? 'المحاضرات' : 'Lectures'}
-              </div>
+            <div className="course-preview-outline">
+              <div className="course-preview-outline-heading"><div><h2>{isRtl ? 'محتوى الكورس' : 'Course content'}</h2><p>{isRtl ? 'تصفّح الوحدات والمحاضرات قبل أن تبدأ.' : 'Explore the units and lectures before you start.'}</p></div><BookOpen size={24} aria-hidden="true" /></div>
 
               <div className="gap-4 grid mt-4">
               {visibleUnits.length === 0 ? (
                 <div className="py-10">
                   <div className={'flex items-center justify-center gap-3 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                    <img src={xIcon} alt="" className="w-9 h-9 shrink-0" />
-                    <div className="font-medium text-[18px] text-center" style={{ color: '#8D493A' }}>
-                      {isRtl ? 'سيتم اضافة المحتوى قريبًا' : 'Content will be added soon'}
+                    <BookOpen size={28} aria-hidden="true" />
+                    <div className="font-medium text-[18px] text-center" style={{ color: 'var(--ui-muted)' }}>
+                      {isRtl ? 'سيتم إضافة المحتوى قريبًا' : 'Content will be added soon'}
                     </div>
                   </div>
                 </div>
               ) : (
                 visibleUnits.map((u) => (
-                  <div key={u.id} className="bg-white dark:bg-[#35261E] border border-black/5 dark:border-white/10 rounded-3xl overflow-hidden">
+                  <div key={u.id} className="course-preview-unit">
                     <button
                       type="button"
-                      className="relative bg-[#8A8273] px-5 py-4 w-full text-white"
+                      className="course-preview-unit-trigger"
+                      aria-expanded={expandedUnitId === u.id}
                       onClick={() => {
                         setExpandedUnitId((cur) => (cur === u.id ? '' : u.id))
                         setExpandedLessonId('')
                       }}
                     >
-                      <div
-                        className={
-                          'absolute top-3 ' +
-                          (isRtl ? 'right-3' : 'left-3') +
-                          ' text-white'
-                        }
-                      >
-                        <img src={lecIcon} alt="" className="w-10 h-10" />
-                      </div>
-
-                      <div className={isRtl ? 'text-right pr-12' : 'text-left pl-12'}>
-                        <div className="font-extrabold text-[22px] truncate">{u.title ? u.title.replace(/^جزء (من )?/, '') : ''}</div>
-                      </div>
+                      <BookOpen size={20} aria-hidden="true" /><span>{u.title || (isRtl ? 'وحدة دراسية' : 'Unit')}</span><small>{(u.lessons || []).length} {isRtl ? 'محاضرات' : 'lectures'}</small><ChevronDown size={18} aria-hidden="true" />
                     </button>
 
                     {expandedUnitId === u.id ? (
@@ -457,7 +433,7 @@ export default function CoursePreviewPage() {
                               <div key={l.id} className="bg-black/10 dark:bg-white/[0.06] border border-black/5 dark:border-white/10 rounded-2xl overflow-hidden">
                                 <button
                                   type="button"
-                                  className="bg-[#8A8273] px-4 py-3 w-full text-white"
+                                  className="course-preview-lesson-trigger" aria-expanded={expandedLessonId === l.id}
                                   onClick={() => setExpandedLessonId((cur) => (cur === l.id ? '' : l.id))}
                                 >
                                   <div className={'flex items-center justify-between gap-3 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
@@ -469,7 +445,7 @@ export default function CoursePreviewPage() {
                                       </div>
                                     </div>
                                     <div className="opacity-90 text-xs shrink-0">
-                                      {free ? (isRtl ? 'الكورس مجاني!' : 'Free') : isRtl ? 'الكورس مقفول' : 'Locked'}
+                                      {canOpen ? (isRtl ? 'متاح' : 'Available') : free ? (isRtl ? 'سجّل الدخول' : 'Sign in') : <span className="course-preview-locked"><LockKeyhole size={13} aria-hidden="true" />{isRtl ? 'بعد الاشتراك' : 'Locked'}</span>}
                                     </div>
                                   </div>
                                 </button>
@@ -486,7 +462,7 @@ export default function CoursePreviewPage() {
                                       <div className="flex justify-center">
                                         <div className={'inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 text-lg ' + (isRtl ? 'flex-row text-right' : 'flex-row-reverse text-left')}>
                                           <img src={noAttachIcon} alt="" aria-hidden="true" className="w-7 h-7 object-contain" />
-                                          <span>{isRtl ? 'سيتم اضافة المحتوى قريبا' : 'Content will be added soon'}</span>
+                                          <span>{isRtl ? 'سيتم إضافة المحتوى قريبًا' : 'Content will be added soon'}</span>
                                         </div>
                                       </div>
                                     )}

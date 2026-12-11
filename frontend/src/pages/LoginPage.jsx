@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../utils/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../components/ui/toast.jsx'
@@ -19,6 +19,7 @@ import loginImage from '../img/تسجيل.webp'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { setAuth } = useAuth()
   const { notify } = useToast()
   const [identifier, setIdentifier] = useState('')
@@ -134,6 +135,7 @@ export default function LoginPage() {
       if (data.role === 'admin') navigate('/admin', { replace: true })
       else if (data.role === 'teacher') navigate('/teacher', { replace: true })
       else if (data.role === 'team') navigate('/team', { replace: true })
+      else if (data.role === 'student' && typeof location.state?.coursePreviewId === 'string') navigate(`/courses/${encodeURIComponent(location.state.coursePreviewId)}/preview`, { replace: true })
       else navigate('/student/select', { replace: true })
     } catch (err) {
       const code = err?.response?.data?.code || ''

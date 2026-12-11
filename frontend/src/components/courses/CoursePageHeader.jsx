@@ -1,173 +1,46 @@
-import { Calendar, RefreshCw } from 'lucide-react'
+import { BookOpen, Calendar, Check, LockKeyhole, RefreshCw, ShoppingBag } from 'lucide-react'
+import Button from '../ui/Button.jsx'
 
-export default function CoursePageHeader({
-  dir = 'rtl',
-  title,
-  description,
-  thumbnailUrl,
-  teacherName,
-  price,
-  isFree,
-  discountPercent = 0,
-  status,
-  createdAt,
-  updatedAt
-}) {
+export default function CoursePageHeader({ dir = 'rtl', title, description, thumbnailUrl, teacherName, price, isFree, discountPercent = 0, status, createdAt, updatedAt, primaryAction, secondaryAction, actionHint, stats }) {
   const isRtl = dir === 'rtl'
   const paid = !isFree && Number(price || 0) > 0
-  const dp = typeof discountPercent === 'number' ? discountPercent : Number(discountPercent || 0)
-  const hasDiscount = paid && Number.isFinite(dp) && dp > 0
-  const discountedAmount = hasDiscount ? Math.round((Number(price || 0) * (1 - Math.min(100, Math.max(0, dp)) / 100)) * 100) / 100 : null
-
+  const discount = Math.min(100, Math.max(0, Number(discountPercent) || 0))
+  const hasDiscount = paid && discount > 0
+  const amount = Math.round(Number(price || 0) * (1 - discount / 100) * 100) / 100
+  const words = (ar, en) => isRtl ? ar : en
   function formatDay(value) {
-    if (!value) return ''
-    try {
-      const d = new Date(value)
-      if (Number.isNaN(d.getTime())) return ''
-      return d.toLocaleDateString(isRtl ? 'ar-EG' : undefined, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
-    } catch {
-      return ''
-    }
+    const date = value ? new Date(value) : null
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''
   }
+  const created = formatDay(createdAt)
+  const updated = formatDay(updatedAt)
+  const StatusIcon = status === 'locked' ? LockKeyhole : Check
 
-  function DateIcon({ kind }) {
-    return kind === 'updated' ? <RefreshCw className="w-5 h-5" /> : <Calendar className="w-5 h-5" />
-  }
-
-  const createdLabel = formatDay(createdAt)
-  const updatedLabel = formatDay(updatedAt)
-
-  return (
-    <div dir={dir} className="relative bg-white/80 dark:bg-black/30 shadow-glass-md backdrop-blur-glass border border-slate-200/50 dark:border-white/10 rounded-[1.25rem] sm:rounded-3xl w-full min-h-[260px] sm:min-h-[300px] overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(164, 168, 167, 0.2),transparent_55%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,rgba(58,41,32,0.12),transparent_55%)]" />
-
-      <div className="relative px-3 sm:px-4 lg:px-6 py-5 sm:py-6">
-        <div className={'grid gap-4 sm:gap-6 items-start ' + (isRtl ? 'text-right' : 'text-left') + ' lg:grid-cols-[460px_1fr]'}>
-          <div className="bg-white/60 dark:bg-white/5 shadow-glass-sm backdrop-blur-sm border border-slate-200/50 dark:border-white/10 rounded-[18px] overflow-hidden">
-            <div className="relative">
-              <div className="aspect-[16/10]">
-                {thumbnailUrl ? (
-                  <img src={thumbnailUrl} alt={title || 'Course'} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="flex justify-center items-center w-full h-full text-slate-600 dark:text-slate-300 text-xs">Image</div>
-                )}
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-5">
-              <div className="flex justify-center">
-                <div className="bg-brand-500/70 w-24 h-px" />
-              </div>
-
-              <div className="flex flex-col gap-2 mt-3">
-                <div className="font-extrabold text-slate-900 dark:text-white text-lg text-center">
-                  {title || (isRtl ? 'الكورس' : 'Course')}
-                </div>
-                {teacherName ? (
-                  <div className="text-slate-600 dark:text-slate-300 text-sm text-center">
-                    {isRtl ? 'المدرس: ' : 'Teacher: '}<span className="font-semibold">{teacherName}</span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-
-          <div className="min-w-0">
-            <div className="flex flex-wrap justify-between items-center gap-3">
-              <div className="min-w-0">
-                <div className="font-extrabold text-slate-900 dark:text-white text-2xl sm:text-3xl leading-snug">
-                  {title || (isRtl ? 'الكورس' : 'Course')}
-                </div>
-                {description ? (
-                  <div className="mt-2 text-slate-600 dark:text-slate-300 text-sm leading-7 whitespace-pre-line">
-                    {description}
-                  </div>
-                ) : null}
-
-                <div className="mt-4">
-                  <div className={'flex flex-wrap items-center gap-2 ' + (isRtl ? 'justify-start' : 'justify-start')}>
-                    {status ? (
-                      <div className="font-extrabold text-[12px] text-slate-900 dark:text-white">
-                        {status === 'locked' ? (isRtl ? 'مقفول لحين الاشتراك' : 'Locked') : ''}
-                      </div>
-                    ) : null}
-
-                    {createdLabel ? (
-                      <div className={'flex items-start gap-2 ' + (isRtl ? 'flex-row text-right' : 'flex-row-reverse text-left')}>
-                        <span className="text-slate-500 dark:text-slate-400">
-                          <DateIcon kind="created" />
-                        </span>
-                        <div className="leading-tight">
-                          <div className="inline-flex bg-[rgba(138,130,115,0.16)] dark:bg-[rgba(138,130,115,0.22)] px-3 py-1 border border-[rgba(138,130,115,0.28)] dark:border-[rgba(138,130,115,0.35)] rounded-full font-semibold text-[13px] text-slate-900 dark:text-slate-100">
-                            {createdLabel}
-                          </div>
-                          <div className="font-semibold text-[12px] text-slate-600 dark:text-slate-300">{isRtl ? 'تاريخ الإنشاء' : 'Created'}</div>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {updatedLabel ? (
-                      <div className={'flex items-start gap-2 ' + (isRtl ? 'flex-row text-right' : 'flex-row-reverse text-left')}>
-                        <span className="text-slate-500 dark:text-slate-400">
-                          <DateIcon kind="updated" />
-                        </span>
-                        <div className="leading-tight">
-                          <div className="inline-flex bg-[rgba(138,130,115,0.16)] dark:bg-[rgba(138,130,115,0.22)] px-3 py-1 border border-[rgba(138,130,115,0.28)] dark:border-[rgba(138,130,115,0.35)] rounded-full font-semibold text-[13px] text-slate-900 dark:text-slate-100">
-                            {updatedLabel}
-                          </div>
-                          <div className="font-semibold text-[12px] text-slate-600 dark:text-slate-300">{isRtl ? 'آخر تحديث' : 'Updated'}</div>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-2">
-                    {hasDiscount ? (
-                      <div className={'flex flex-wrap items-center gap-2 ' + (isRtl ? 'justify-start' : 'justify-start')}>
-                        <div className="inline-flex justify-center items-center bg-red-600 shadow px-3 py-1 rounded-full font-extrabold text-[11px] text-white">
-                          {isRtl ? `خصم %${Math.round(dp)}` : `${Math.round(dp)}% OFF`}
-                        </div>
-                        <div className="font-extrabold text-[12px] text-slate-900 dark:text-white">
-                          {isRtl ? 'عرض محدود الوقت' : 'Limited time'}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {paid ? (
-                      <div className={'mt-2 flex flex-col ' + (isRtl ? 'items-start text-right' : 'items-start text-left')}>
-                        <div className={'flex items-baseline gap-2 ' + (isRtl ? 'flex-row-reverse' : 'flex-row')}>
-                          <div className="font-extrabold text-slate-900 dark:text-slate-100 text-2xl">
-                            {(hasDiscount && discountedAmount !== null ? discountedAmount : Number(price || 0)).toFixed(2)}
-                          </div>
-                          <div className="font-semibold text-slate-700 dark:text-slate-200 text-sm">
-                            {isRtl ? 'جنيهًا' : 'EGP'}
-                          </div>
-                        </div>
-
-                        {hasDiscount && discountedAmount !== null ? (
-                          <div className={'mt-1 font-bold text-slate-600 dark:text-slate-300 text-sm line-through ' + (isRtl ? 'text-right' : 'text-left')}>
-                            {Number(price || 0).toFixed(2)} {isRtl ? 'جنيهًا' : 'EGP'}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <div className="inline-flex items-center shadow-sm px-3 py-1 rounded-full font-extrabold text-[11px] text-white app-gradient-155">
-                        {isRtl ? 'كورس مجاني!' : 'Free Course'}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  return <section dir={dir} className="course-page-header" aria-labelledby="course-page-title">
+    <div className="course-page-details">
+      <h1 id="course-page-title">{title || words('الكورس', 'Course')}</h1>
+      {teacherName && <p className="course-page-teacher">{words('مع المدرّس', 'With')} <strong>{teacherName}</strong></p>}
+      {description && <p className="course-page-description">{description}</p>}
+      {stats && <dl className="course-page-stats">
+        <div><dd>{stats.unitsCount}</dd><dt>{words('وحدات', 'Units')}</dt></div>
+        <div><dd>{stats.lessonsCount}</dd><dt>{words('محاضرات', 'Lectures')}</dt></div>
+        <div><dd>{stats.videoLessonsCount}</dd><dt>{words('محاضرات فيديو', 'Video lectures')}</dt></div>
+      </dl>}
+      {(created || updated) && <div className="course-page-dates">
+        {created && <span><Calendar size={15} aria-hidden="true" />{words('تاريخ الإنشاء:', 'Created:')} {created}</span>}
+        {updated && <span><RefreshCw size={15} aria-hidden="true" />{words('آخر تحديث:', 'Updated:')} {updated}</span>}
+      </div>}
     </div>
-  )
+    <aside className="course-page-purchase" aria-label={words('السعر والاشتراك', 'Pricing and access')}>
+      <div className="course-page-cover">{thumbnailUrl ? <img src={thumbnailUrl} alt={title || words('غلاف الكورس', 'Course cover')} /> : <div className="course-page-no-cover"><BookOpen size={40} strokeWidth={1.3} aria-hidden="true" /><span>{words('تعلّم مع أُفُق', 'Learn with Ufuq')}</span></div>}</div>
+      <div className="course-page-purchase-body">
+        {status && <p className="course-page-access"><StatusIcon size={15} aria-hidden="true" />{status === 'locked' ? words('المحتوى متاح بعد الاشتراك', 'Content unlocks after enrollment') : status === 'free' ? words('الكورس متاح مجانًا', 'This course is free') : words('الكورس متاح لك', 'You have access to this course')}</p>}
+        {hasDiscount && <p className="course-page-discount"><strong>{words('خصم', 'Save')} {Math.round(discount)}%</strong><span>{words('عرض محدود الوقت', 'Limited time offer')}</span></p>}
+        <div className="course-page-price">{paid ? <><strong>{amount.toFixed(2)}</strong><span>{words('جنيهًا', 'EGP')}</span>{hasDiscount && <del>{Number(price).toFixed(2)} {words('جنيهًا', 'EGP')}</del>}</> : <strong>{words('كورس مجاني!', 'Free course!')}</strong>}</div>
+        {primaryAction && <Button className="course-page-primary" onClick={primaryAction.onClick} disabled={primaryAction.disabled}>{status === 'locked' ? <ShoppingBag size={18} aria-hidden="true" /> : <BookOpen size={18} aria-hidden="true" />}{primaryAction.label}</Button>}
+        {actionHint && <p className="course-page-action-hint">{actionHint}</p>}
+        {secondaryAction && <Button variant="ghost" className="course-page-secondary" onClick={secondaryAction.onClick} disabled={secondaryAction.disabled}>{secondaryAction.label}</Button>}
+      </div>
+    </aside>
+  </section>
 }
