@@ -1,5 +1,4 @@
-import { Calendar, Clock, RefreshCw } from 'lucide-react'
-import { cn } from '../../utils/cn.js'
+import { ArrowUpLeft, ArrowUpRight, Calendar, Clock, Pin, RefreshCw } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 
 export default function CourseCard({ course, isRtl, badge, ctaLabel, onOpen, footerText, meta, onSubscribe, hideSubscribe }) {
@@ -55,14 +54,6 @@ export default function CourseCard({ course, isRtl, badge, ctaLabel, onOpen, foo
     return n
   }
 
-  function DateIcon({ kind }) {
-    return kind === 'updated' ? <RefreshCw className="w-5 h-5" /> : <Calendar className="w-5 h-5" />
-  }
-
-  function HoursIcon() {
-    return <Clock className="w-5 h-5" />
-  }
-
   function getPriceMeta() {
     if (Boolean(course?.isFree)) return { kind: 'free' }
 
@@ -100,174 +91,50 @@ export default function CourseCard({ course, isRtl, badge, ctaLabel, onOpen, foo
 
   const showBadge = Boolean(badge) && !['كورس', 'Course'].includes(String(badge).trim())
 
+  const DirectionArrow = isRtl ? ArrowUpLeft : ArrowUpRight
+
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen?.()
-        }
-      }}
-      className={cn(
-        'ui-course-card group rounded-[1.25rem] overflow-hidden text-left transition-all duration-300 ease-out',
-        'bg-white/80 dark:bg-white/[0.04] backdrop-blur-glass shadow-glass-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-slate-200/50 dark:border-white/10 relative',
-        'hover:-translate-y-2 hover:shadow-glow-brand hover:border-brand/40'
-      )}
-    >
-      <div className="relative">
-        {course?.thumbnailUrl ? (
-          <div className="relative bg-white/20 dark:bg-white/[0.02]">
-            <div className="w-full aspect-[16/10]">
-              <img src={course.thumbnailUrl} alt={course?.title || 'Course'} className="w-full h-full object-cover" />
-            </div>
-
-            {isPinned ? (
-              <div
-                className={
-                  'pointer-events-none absolute top-0 z-10 h-28 w-28 ' +
-                  (isRtl ? 'left-0' : 'right-0')
-                }
-              >
-                <div
-                  className={
-                    'absolute top-3 w-[160px] bg-[#8D493A] text-white font-extrabold text-[12px] sm:text-sm py-2 shadow-lg tracking-wide text-center ' +
-                    (isRtl ? '-left-12 -rotate-45' : '-right-12 rotate-45')
-                  }
-                >
-                  {isRtl ? 'كورس مثبت' : 'Pinned'}
-                </div>
-              </div>
-            ) : null}
-
-            <div className="z-0 absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(58,41,32,0.12),transparent_55%)] pointer-events-none" />
-          </div>
-        ) : null}
-
-        <div className={cn('z-10 relative gap-4 grid p-5', isRtl ? 'text-right' : 'text-left')}>
-          {!course?.thumbnailUrl && isPinned ? (
-            <div className={isRtl ? 'flex justify-start' : 'flex justify-end'}>
-              <div className="bg-[#8D493A] shadow px-3 py-1 rounded-full font-extrabold text-[11px] text-white">
-                {isRtl ? 'كورس مثبت' : 'Pinned course'}
-              </div>
-            </div>
-          ) : null}
-          {showBadge ? (
-            <div className={isRtl ? 'flex justify-start' : 'flex justify-end'}>
-              <div className="bg-[rgb(244,206,125)] shadow px-3 py-1 rounded-full font-extrabold text-[11px] text-slate-900">
-                {badge}
-              </div>
-            </div>
-          ) : null}
-          <div className="gap-2 grid">
-            <div className="font-extrabold text-slate-800 dark:text-slate-100 text-lg text-center leading-snug">
-              {course?.title || (isRtl ? 'بدون عنوان' : 'Untitled')}
-            </div>
-            <div className="bg-brand-500/70 mx-auto w-24 h-px" />
-          </div>
-
-          <div className="text-slate-600 dark:text-slate-300 text-sm text-center leading-6 whitespace-pre-line">
-            {course?.description || (isRtl ? 'لا يوجد وصف' : 'No description')}
-          </div>
-
-          <div className={'flex flex-wrap items-center gap-2 ' + (isRtl ? 'justify-start' : 'justify-end')}>
-            {priceMeta?.kind === 'paid' && typeof onSubscribe === 'function' && !hideSubscribe ? (
-              <Button
-                className="bg-[rgb(138,130,115)] hover:bg-[rgb(58,41,32)] px-6 rounded-full h-10 text-white"
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  onSubscribe?.()
-                }}
-              >
-                {isRtl ? 'اشترك الآن!' : 'Subscribe now!'}
-              </Button>
-            ) : null}
-
-            <Button
-              variant="outline"
-              className="hover:bg-[rgba(138,130,115,0.08)] px-5 border-[rgba(138,130,115,0.45)] dark:border-[rgba(138,130,115,0.55)] rounded-full h-10 text-[rgb(138,130,115)] dark:text-[rgb(94,234,212)]"
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                onOpen?.()
-              }}
-            >
-              {ctaLabel || (isRtl ? 'الدخول للكورس' : 'Enter course')}
-            </Button>
-          </div>
+    <article dir={isRtl ? 'rtl' : 'ltr'} className="ui-course-card course-card-refined" onClick={onOpen}>
+      {course?.thumbnailUrl && <div className="course-card-cover">
+        <img src={course.thumbnailUrl} alt={course?.title || 'Course'} loading="lazy" />
+      </div>}
+      <div className="course-card-content">
+        {(isPinned || showBadge) && <div className="course-card-badges">
+          {isPinned && <span><Pin size={13} aria-hidden="true" />{isRtl ? 'كورس مثبت' : 'Pinned course'}</span>}
+          {showBadge && <span>{badge}</span>}
+        </div>}
+        <h3 className="course-card-title">{course?.title || (isRtl ? 'بدون عنوان' : 'Untitled')}</h3>
+        <p className="course-card-description">{course?.description || (isRtl ? 'لا يوجد وصف' : 'No description')}</p>
+        <div className="course-card-actions">
+          {priceMeta?.kind === 'paid' && typeof onSubscribe === 'function' && !hideSubscribe && <Button
+            className="course-card-subscribe" onClick={e => { e.stopPropagation(); onSubscribe?.() }}>
+            {isRtl ? 'اشترك الآن!' : 'Subscribe now!'}
+          </Button>}
+          <Button variant="outline" className="course-card-open" onClick={e => { e.stopPropagation(); onOpen?.() }}>
+            <span>{ctaLabel || (isRtl ? 'الدخول للكورس' : 'Enter course')}</span><DirectionArrow size={17} aria-hidden="true" />
+          </Button>
         </div>
       </div>
-
-      {footerText ? (
-        <div className="z-10 relative px-4 py-3 border-slate-200/50 dark:border-white/10 border-t text-slate-600 dark:text-slate-300 text-xs">
-          {footerText}
+      {footerText && <p className="course-card-note">{footerText}</p>}
+      <div className="course-card-summary">
+        <div className="course-card-price">
+          {priceMeta?.kind === 'free' ? <strong className="course-card-free">{isRtl ? 'كورس مجاني!' : 'Free Course'}</strong>
+            : priceMeta?.kind === 'paid' ? <>
+              {hasDiscount && discountedAmount !== null && <div className="course-card-offer">
+                <span>{isRtl ? 'خصم' : 'Discount'} {Math.round(discountPercent)}%</span>
+                <span>{isRtl ? 'عرض محدود الوقت' : 'Limited time offer'}</span>
+              </div>}
+              <div className="course-card-amount"><strong>{(hasDiscount ? discountedAmount : priceMeta.amount).toFixed(2)}</strong><span>{isRtl ? 'جنيهًا' : 'EGP'}</span>
+                {hasDiscount && <del>{priceMeta.amount.toFixed(2)} {isRtl ? 'جنيهًا' : 'EGP'}</del>}
+              </div>
+            </> : <span>—</span>}
         </div>
-      ) : null}
-
-      <div className={cn('z-10 relative px-4 py-3 border-slate-200/50 dark:border-white/10 text-slate-600 dark:text-slate-300 text-xs', footerText ? '' : 'border-t')}>
-        <div className={'flex items-center justify-between gap-3 ' + (isRtl ? 'flex-row-reverse' : 'flex-row')}>
-          <div className={'grid gap-2 ' + (isRtl ? 'text-right' : 'text-left')}>
-            <div className="gap-1 grid">
-              <div className={'flex items-center gap-2 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                <span className="text-slate-500 dark:text-slate-400">
-                  <DateIcon kind="created" />
-                </span>
-                <span className="font-semibold">{formatDate(resolveCourseDate('created'))}</span>
-              </div>
-              <div className={'flex items-center gap-2 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                <span className="text-slate-500 dark:text-slate-400">
-                  <DateIcon kind="updated" />
-                </span>
-                <span className="font-semibold">{formatDate(resolveCourseDate('updated'))}</span>
-              </div>
-            </div>
-
-            {courseHours !== null ? (
-              <div className={'flex items-center gap-2 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                <span className="text-slate-500 dark:text-slate-400">
-                  <HoursIcon />
-                </span>
-                <span className="font-semibold">{courseHours} {isRtl ? 'ساعة' : 'hours'}</span>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="flex justify-center shrink-0">
-            {priceMeta?.kind === 'free' ? (
-              <span className={'inline-flex items-center rounded-full px-4 py-2 text-xs font-extrabold text-white shadow-sm app-gradient-155 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                {isRtl ? 'كورس مجاني!' : 'Free Course'}
-              </span>
-            ) : priceMeta?.kind === 'paid' ? (
-              hasDiscount && discountedAmount !== null ? (
-                <div className={'grid gap-1 justify-items-center'}>
-                  <div className={'flex items-center justify-center gap-2 ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                    <span className="inline-flex items-center bg-red-600 px-2.5 py-1 rounded-full font-extrabold text-[11px] text-white">
-                      خصم {Math.round(discountPercent)}%
-                    </span>
-                    <span className="font-extrabold text-[12px] text-red-600">{isRtl ? 'عرض محدود الوقت' : 'Limited time offer'}</span>
-                  </div>
-                  <div className="font-extrabold text-[20px] text-slate-900 dark:text-slate-100 leading-tight">
-                    {discountedAmount.toFixed(2)} <span className="text-[13px] text-slate-700 dark:text-slate-200">{isRtl ? 'جنيهًا' : 'EGP'}</span>
-                  </div>
-                  <div className="text-[13px] text-slate-500 dark:text-slate-400 line-through">
-                    {priceMeta.amount.toFixed(2)} {isRtl ? 'جنيهًا' : 'EGP'}
-                  </div>
-                </div>
-              ) : (
-                <span className={'inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold shadow-sm bg-[rgba(138,130,115,0.16)] text-slate-900 dark:text-slate-100 border border-[rgba(138,130,115,0.35)] ' + (isRtl ? 'flex-row' : 'flex-row-reverse')}>
-                  <span className="bg-[rgb(138,130,115)] px-3 py-0.5 rounded-full text-white">{priceMeta.amount.toFixed(2)}</span>
-                  <span className="text-slate-700 dark:text-slate-200">{isRtl ? 'جنيهًا' : 'EGP'}</span>
-                </span>
-              )
-            ) : (
-              <span>—</span>
-            )}
-          </div>
-        </div>
+        <dl className="course-card-dates">
+          <div><dt><Calendar size={15} aria-hidden="true" /><span>{isRtl ? 'تاريخ الإنشاء' : 'Created'}</span></dt><dd>{formatDate(resolveCourseDate('created'))}</dd></div>
+          <div><dt><RefreshCw size={15} aria-hidden="true" /><span>{isRtl ? 'آخر تحديث' : 'Updated'}</span></dt><dd>{formatDate(resolveCourseDate('updated'))}</dd></div>
+          {courseHours !== null && <div><dt><Clock size={15} aria-hidden="true" /><span>{isRtl ? 'مدة الكورس' : 'Duration'}</span></dt><dd>{courseHours} {isRtl ? 'ساعة' : 'hours'}</dd></div>}
+        </dl>
       </div>
-    </div>
+    </article>
   )
 }
