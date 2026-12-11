@@ -1,11 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../ui/Button.jsx'
-import fileIcon from '../../cvg/file.svg'
-import vidIcon from '../../cvg/vid.svg'
-import imgIcon from '../../cvg/img.svg'
 import { api } from '../../utils/api.js'
 import { X } from 'lucide-react'
-import { cn } from '../../utils/cn.js'
 
 function isYoutubeUrl(u) {
   if (!u) return false
@@ -173,57 +169,13 @@ export default function InlineMediaViewer({ media, onClose, isRtl, courseId, les
     }
   }
 
-  const kindIcon = useMemo(() => {
-    if (actualKind === 'youtube' || actualKind === 'video') return vidIcon
-    if (actualKind === 'pdf') return fileIcon
-    if (actualKind === 'image') return imgIcon
-    return null
-  }, [actualKind])
-
   return (
     <div ref={ref} className="bg-transparent mx-auto w-full max-w-5xl">
-      <div className="relative pt-24 sm:pt-28">
-        <div className="top-4 left-1/2 z-10 absolute -translate-x-1/2">
-          <div
-            className={cn(
-              'inline-flex relative items-center rounded-full min-h-[44px] sm:min-h-[52px] transition-all',
-              'bg-black/50 backdrop-blur-glass border border-white/10 shadow-glass-md',
-              isRtl ? 'pr-14 pl-6' : 'pl-14 pr-6'
-            )}
-          >
-            <div className={'min-w-0 ' + (isRtl ? 'text-right' : 'text-left')}>
-            <div className="font-bold text-[15px] text-white sm:text-[18px] truncate leading-tight">
-              {title}
-            </div>
-              {actualKind === 'pdf' && (
-                <div className="font-semibold text-[9px] text-white/50 uppercase tracking-wider sm:tracking-normal">
-                  PDF Document
-                </div>
-              )}
-            </div>
-
-            <span
-              className={cn(
-                'inline-flex top-1/2 absolute justify-center items-center bg-brand shadow-glow-brand border-2 border-white/20 rounded-full w-11 sm:w-13 h-11 sm:h-13 -translate-y-1/2',
-                isRtl ? 'right-[-4px]' : 'left-[-4px]'
-              )}
-            >
-              {kindIcon ? (
-                <img src={kindIcon} alt="" className="w-5 sm:w-6.5 h-5 sm:h-6.5" draggable={false} />
-              ) : null}
-            </span>
-          </div>
+      <div className="media-player-shell">
+        <div className="media-player-toolbar">
+          <div className="media-player-title"><strong>{title}</strong><span>{actualKind === 'pdf' ? 'PDF' : actualKind === 'image' ? (isRtl ? 'صورة' : 'Image') : (isRtl ? 'فيديو' : 'Video')}</span></div>
+          <button type="button" onClick={onClose} className="media-player-close" aria-label={isRtl ? 'إغلاق' : 'Close'}><X size={18} /><span>{isRtl ? 'العودة للمحاضرات' : 'Back to lectures'}</span></button>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="top-3 right-3 z-10 absolute flex justify-center items-center bg-black/50 hover:bg-black/75 shadow-md backdrop-blur-sm rounded-full w-9 h-9 text-white transition-colors"
-          aria-label={isRtl ? 'إغلاق' : 'Close'}
-        >
-          <X size={18} strokeWidth={2.5} />
-        </button>
-
         <div ref={mediaWrapRef} className="bg-black rounded-2xl aspect-video overflow-hidden">
           {actualKind === 'youtube' && embedUrl ? (
             <iframe
